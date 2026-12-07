@@ -1,0 +1,54 @@
+{
+  "schema_type": "guide",
+  "guide_id": "forgemaster_craft_1_0",
+  "title": "Craft & Gemas (OCR em Tempo Real)",
+  "category": "craft",
+  "version": "1.0",
+  "game_version": "1.0.0",
+  "author": "ScribeHUD Built-in",
+  "description": "Guia modular de craft e gemcutting acionado via Apple Vision OCR quando bancadas ou menus de gemas são abertos.",
+  "triggers": [
+    {
+      "id": "ocr_forgemaster_bench",
+      "type": "screen_ocr",
+      "condition": { "text_contains": "Forgemaster's Bench" },
+      "ocr_keywords": ["Forgemaster's Bench", "Salvage Bench", "Reforging Bench"],
+      "title": "Bancada de Craft & Runas",
+      "summary": "Otimize sockets, runas e qualidade sem desperdiçar moeda.",
+      "context_tags": ["forgemaster_craft"],
+      "tips": [
+        "Use Runas de Resistência Elemental nas armaduras para corrigir buracos de resistência durante a campanha.",
+        "Desmonte itens com sockets ou quality na Salvage Bench para farmar Artificer's Shards."
+      ],
+      "priority": 8
+    },
+    {
+      "id": "ocr_gemcutting",
+      "type": "screen_ocr",
+      "condition": { "text_contains": "Gemcutting" },
+      "ocr_keywords": ["Gemcutting", "Uncut Skill Gem", "Uncut Support Gem"],
+      "title": "Menu de Gemcutting Detectado",
+      "summary": "Priorize o upgrade da sua skill principal de dano.",
+      "context_tags": ["gemcutting"],
+      "tips": [
+        "Sempre suba primeiro o nível da sua gema principal de DPS antes de gemas utilitárias.",
+        "Guarde ao menos 1 Uncut Support Gem reserva para o próximo marco de nível da build."
+      ],
+      "priority": 8
+    },
+    {
+      "id": "ocr_passive_tree",
+      "type": "screen_ocr",
+      "condition": { "text_contains": "Passive Skill Tree" },
+      "ocr_keywords": ["Passive Skill Tree", "Ascendancy"],
+      "title": "Árvore Passiva Detectada",
+      "summary": "Equilibre escalonamento ofensivo com camadas de defesa.",
+      "context_tags": ["single_target"],
+      "tips": [
+        "Evite gastar muitos pontos em atributos pequenos; prefira nós notáveis que destravam a build.",
+        "Antes de chefes de ato ou testes de ascendência, priorize defesa (Life/ES)."
+      ],
+      "priority": 6
+    }
+  ]
+}

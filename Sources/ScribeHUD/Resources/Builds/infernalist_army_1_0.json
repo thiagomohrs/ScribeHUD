@@ -1,0 +1,210 @@
+{
+  "schema_type": "build",
+  "build_id": "infernalist_army_1_0",
+  "title": "Witch Infernalist — Exército Permanente (1.0)",
+  "author": "ScribeHUD Built-in",
+  "game_version": "1.0.0",
+  "source": {
+    "platform": "local",
+    "external_url": null,
+    "raw_import_code": null
+  },
+  "class": "Witch",
+  "ascendancy": "Infernalist",
+  "vendor_regex": "movement|spirit|minion|all spell",
+  "build_weights": {
+    "Sceptre": {
+      "+Level of all Minion Skills": 10.0,
+      "Spirit": 7.5,
+      "Minion Damage": 4.5,
+      "Minion Attack and Cast Speed": 4.0,
+      "Allies in your Presence": 3.5,
+      "Maximum Life": 2.0
+    },
+    "Helmet": {
+      "+Level of all Minion Skills": 10.0,
+      "Maximum Life": 4.5,
+      "Energy Shield": 4.0,
+      "Resistances": 3.5,
+      "Minion Life": 2.5
+    },
+    "Amulet": {
+      "+Level of all Minion Skills": 10.0,
+      "Spirit": 8.0,
+      "Maximum Life": 4.0,
+      "Energy Shield": 3.5,
+      "Resistances": 3.0
+    },
+    "Body Armour": {
+      "Spirit": 8.5,
+      "Maximum Life": 5.0,
+      "Energy Shield": 4.5,
+      "Resistances": 3.5
+    },
+    "Boots": {
+      "Movement Speed": 9.0,
+      "Maximum Life": 4.5,
+      "Energy Shield": 3.5,
+      "Resistances": 3.5
+    },
+    "Shield": {
+      "Maximum Life": 4.5,
+      "Energy Shield": 4.5,
+      "Resistances": 4.0,
+      "Spirit": 6.0
+    },
+    "Focus": {
+      "Energy Shield": 5.0,
+      "Maximum Life": 4.0,
+      "Resistances": 3.5,
+      "Spirit": 6.0,
+      "Minion Damage": 3.5
+    },
+    "Gloves": {
+      "Maximum Life": 4.5,
+      "Energy Shield": 4.0,
+      "Resistances": 4.0
+    },
+    "Belt": {
+      "Maximum Life": 5.0,
+      "Resistances": 4.0,
+      "Energy Shield": 2.5
+    },
+    "Ring": {
+      "Maximum Life": 4.5,
+      "Resistances": 4.5,
+      "Energy Shield": 3.0,
+      "Minion Damage": 2.5
+    },
+    "Global": {
+      "+Level of all Minion Skills": 9.0,
+      "Spirit": 6.5,
+      "Movement Speed": 6.0,
+      "Maximum Life": 4.0,
+      "Energy Shield": 3.5,
+      "Resistances": 3.5,
+      "Minion Damage": 3.5,
+      "Minion Attack and Cast Speed": 3.0,
+      "Minion Life": 2.5,
+      "Allies in your Presence": 3.0
+    }
+  },
+  "gem_progression": [
+    {
+      "level": 1,
+      "title": "Abertura de Minions (Lv 1–3)",
+      "gems": ["Skeletal Warriors", "Unearth", "Contagion"],
+      "ascendancy_note": null,
+      "tips": [
+        "Equipe o Cetro inicial para invocar Skeletal Warriors com Spirit.",
+        "Combine Contagion + Unearth nos packs iniciais."
+      ]
+    },
+    {
+      "level": 4,
+      "title": "Núcleo de Fogo (Lv 4+)",
+      "gems": ["Flame Wall", "Raging Spirits", "Skeletal Arsonists", "Scattershot", "Martial Tempo"],
+      "ascendancy_note": null,
+      "tips": [
+        "Ative Raging Spirits e conjure Flame Wall para invocar caveiras flamejantes.",
+        "Adicione Skeletal Arsonists como principal DPS de campanha."
+      ]
+    },
+    {
+      "level": 10,
+      "title": "Maldição de Fogo (Lv 10)",
+      "gems": ["Flammability"],
+      "ascendancy_note": null,
+      "tips": [
+        "Aplique Flammability antes de abrir Flame Wall em raros e chefes."
+      ]
+    },
+    {
+      "level": 15,
+      "title": "Sustentação & Burst (Lv 15)",
+      "gems": ["Skeletal Clerics", "Pain Offering", "Persistence"],
+      "ascendancy_note": null,
+      "tips": [
+        "Use 1–2 Skeletal Clerics para curar/reviver Arsonists e ative Pain Offering em bosses."
+      ]
+    },
+    {
+      "level": 22,
+      "title": "1ª Ascendência — Loyal Hellhound (Lv 22)",
+      "gems": ["Loyal Hellhound", "Meat Shield", "Elemental Army"],
+      "ascendancy_note": "1º Ponto Infernalist: Loyal Hellhound (redireciona 20% do dano recebido + aplica Ignite).",
+      "tips": [
+        "Vincule Meat Shield e Fire Exposure/Elemental Army no Hellhound."
+      ]
+    },
+    {
+      "level": 29,
+      "title": "Linha de Frente Pesada (Lv 29)",
+      "gems": ["Skeletal Brute", "Heavy Swing"],
+      "ascendancy_note": null,
+      "tips": [
+        "Adicione 1 Skeletal Brute para aplicar Stun e segurar aggro de chefes."
+      ]
+    },
+    {
+      "level": 36,
+      "title": "2ª Ascendência — Beidat's Will + Muster (Lv 36)",
+      "gems": ["Muster"],
+      "ascendancy_note": "2º Ponto Infernalist: Beidat's Will (ALERTA: reserva 33% da Vida máxima para ganhar Spirit!).",
+      "tips": [
+        "Garanta boa base de Maximum Life e Energy Shield antes de alocar Beidat's Will.",
+        "Equipe Muster nos Arsonists para dano multiplicativo por cada tipo distinto de minion."
+      ]
+    },
+    {
+      "level": 45,
+      "title": "Aceleração de DPS (Lv 45)",
+      "gems": ["Crazed Minions"],
+      "ascendancy_note": null,
+      "tips": [
+        "Adicione Crazed Minions nos Arsonists e mantenha 2 Clerics para sustentação."
+      ]
+    },
+    {
+      "level": 52,
+      "title": "3ª Ascendência — Kotash's Retainer / Demon Sorcerer (Lv 52)",
+      "gems": ["Flammability", "Flame Wall"],
+      "ascendancy_note": "3º Ponto Infernalist: Kotash's Retainer / Demon Sorcerer (automação de Flammability + Flame Wall).",
+      "tips": [
+        "Foque seu cast manual em posicionamento e uptime de Pain Offering."
+      ]
+    },
+    {
+      "level": 60,
+      "title": "4ª Ascendência + Exército Completo (Lv 60)",
+      "gems": ["Bind Spectre", "Feeding Frenzy II"],
+      "ascendancy_note": "4º Ponto Infernalist: +2 Infernal Hounds (máximo exército) ou Kotash's Pact (escala ofensiva).",
+      "tips": [
+        "Capture um Spectre de aura/utilidade para ampliar o bônus do suporte Muster.",
+        "Atualize para Feeding Frenzy II nos Arsonists."
+      ]
+    }
+  ],
+  "situational_overrides": {
+    "single_target": [
+      "Mantenha Flammability + Flame Wall + Pain Offering ativos durante toda a janela de DPS.",
+      "Em chefes com dano elemental alto, troque Scattershot por Concentrated Effect nos Arsonists se precisar de burst."
+    ],
+    "forgemaster_craft": [
+      "Priorize Runas de Resistência Elemental nas armaduras para compensar a reserva de 33% de Vida do Beidat's Will.",
+      "Guarde Artificer's Orbs para Cetros +3/+4 Minion Skills e Peitorais com Spirit alto."
+    ],
+    "gemcutting": [
+      "Ordem de prioridade Infernalist: Skeletal Arsonists > Bind Spectre (Lv60) > Skeletal Clerics > Pain Offering > Skeletal Brute.",
+      "Suportes obrigatórios: Scattershot, Martial Tempo, Muster (Lv36), Crazed Minions (Lv45), Feeding Frenzy II (Lv60)."
+    ],
+    "town_vendor": [
+      "Use o filtro vendor_regex para caçar Cetro com +Minion Skills/Spirit e Botas com Movement Speed.",
+      "A partir do Ato 2, cheque Amuletos e Peitorais com Spirit extra."
+    ],
+    "coop_synergy": [
+      "Seus Skeletal Warriors, Brute e Hellhound seguram aggro na frente enquanto o parceiro foca em DPS ou exposição elemental.",
+      "Flammability beneficia qualquer aliado com dano de Fogo."
+    ]
+  }
+}

@@ -1,0 +1,306 @@
+{
+  "schema_type": "guide",
+  "guide_id": "campaign_acts_1_6",
+  "title": "Campanha PoE 2 — Atos 1 a 6 (Rotas, Landmarks & Recompensas Permanentes)",
+  "category": "campaign",
+  "version": "1.1",
+  "game_version": "1.0.0",
+  "author": "ScribeHUD Built-in",
+  "description": "Guia modular de campanha com direções cardinais, pistas visuais de cenário (landmarks), recompensas permanentes (+Espírito, +2 Passivas, +10% Resistências), testes de ascendência e dicas co-op.",
+  "triggers": [
+    {
+      "id": "camp_lvl_1",
+      "type": "level_up",
+      "condition": { "level": 1 },
+      "title": "Início da Campanha (Ato 1)",
+      "summary": "Configure suas habilidades iniciais e avance até Clearfell Encampment.",
+      "context_tags": ["town_vendor", "coop_synergy"],
+      "tips": [
+        "Siga pela estrada principal eliminando packs no caminho até a cidade.",
+        "Use Cmd+C e ⌥I em cetros/armas raras ou mágicas para avaliar rapidamente."
+      ],
+      "priority": 8
+    },
+    {
+      "id": "camp_town_act1",
+      "type": "zone_enter",
+      "condition": { "zone_contains": "Clearfell Encampment" },
+      "title": "Cidade Ato 1 — Clearfell Encampment",
+      "summary": "Checklist rápido nos vendors a cada level up.",
+      "context_tags": ["town_vendor"],
+      "tips": [
+        "Procure botas com Movement Speed e cetros/armas com +Level of Skills nos vendors.",
+        "Desmonte itens com sockets ou quality na Salvage Bench."
+      ],
+      "priority": 6
+    },
+    {
+      "id": "camp_clearfell",
+      "type": "zone_enter",
+      "condition": { "zone_contains": "Clearfell" },
+      "title": "Ato 1 — Clearfell (Beira da Neve / Chefe Opcional)",
+      "summary": "Mate Beira of the Rotten Pack para +10% Resistência a Frio permanente.",
+      "context_tags": ["single_target", "coop_synergy"],
+      "navigation": {
+        "direction": "Borda Externa / Centro-Norte",
+        "landmark_tell": "Siga a borda externa até achar a clareira com fogueira/estacas de ritual (Beira) e a saída para Grelwood/Mud Burrow.",
+        "priority": "optional_resistance"
+      },
+      "tips": [
+        "Beira of the Rotten Pack dropa cabeça que concede +10% Cold Resistance permanente.",
+        "Guarde o Waypoint antes de seguir para o Grelwood."
+      ],
+      "coop_tip": "Chame seu parceiro de dupla antes de finalizar Beira para ambos receberem +10% Cold Resistance permanente.",
+      "priority": 9
+    },
+    {
+      "id": "camp_grelwood",
+      "type": "zone_enter",
+      "condition": { "zone_contains": "Grelwood" },
+      "title": "Ato 1 — The Grelwood",
+      "summary": "Ative o Waypoint central na Árvore e encontre Grim Tangle / Red Vale.",
+      "context_tags": ["town_vendor"],
+      "navigation": {
+        "direction": "Seguir Caminhos de Terra",
+        "landmark_tell": "Os caminhos de terra convergem para a Árvore das Runas no centro e ramificam direto para Grim Tangle e Red Vale.",
+        "priority": null
+      },
+      "tips": [
+        "Converse com Una na Árvore das Runas no centro do mapa.",
+        "A saída para o Grim Tangle fica marcada por raízes retorcidas e névoa esverdeada."
+      ],
+      "priority": 7
+    },
+    {
+      "id": "camp_hunting_grounds",
+      "type": "zone_enter",
+      "condition": { "zone_contains": "Hunting Grounds" },
+      "title": "Ato 1 — Hunting Grounds (Crowbell: +2 Passivas)",
+      "summary": "Chefe opcional obrigatório para +2 Pontos Passivos permanentes.",
+      "context_tags": ["single_target", "coop_synergy"],
+      "navigation": {
+        "direction": "Bordas Externas",
+        "landmark_tell": "Contorne a borda externa procurando uma arena cercada por totens de corvo (Crowbell) e as entradas para Freythorn e Ogham Farmlands.",
+        "priority": "optional_passive"
+      },
+      "tips": [
+        "Derrote o Crowbell para receber o livro de +2 Pontos de Skill Passiva.",
+        "Não pule a entrada para Freythorn antes de ir para Ogham."
+      ],
+      "coop_tip": "Avise sua dupla ao encontrar a arena do Crowbell — todos no mapa ganham o livro de +2 Passivas!",
+      "priority": 10
+    },
+    {
+      "id": "camp_freythorn",
+      "type": "zone_enter",
+      "condition": { "zone_contains": "Freythorn" },
+      "title": "Ato 1 — Freythorn (King in the Mists: +30 Espírito)",
+      "summary": "Complete os 3 altares rituais para desbloquear +30 Espírito permanente.",
+      "context_tags": ["single_target", "coop_synergy"],
+      "navigation": {
+        "direction": "Seguir Altares Rituais",
+        "landmark_tell": "Procure os 3 altares de Ritual iluminados por velas vermelhas; o 4º altar na clareira final invoca o King in the Mists.",
+        "priority": "optional_spirit"
+      },
+      "tips": [
+        "Ative e limpe os 3 rituais menores antes de enfrentar o King in the Mists.",
+        "Consuma a Gembloom Skull dropada para ganhar +30 Spirit permanente."
+      ],
+      "coop_tip": "Chame o parceiro antes de iniciar o 4º ritual do King in the Mists para ambos garantirem +30 Espírito permanente.",
+      "priority": 10
+    },
+    {
+      "id": "camp_boss_geonor",
+      "type": "boss_encounter",
+      "condition": { "zone_contains": "Ogham Manor" },
+      "title": "Chefe Final Ato 1 — Count Geonor (Ogham Manor)",
+      "summary": "Prepare resistência a Frio e desvie na fase da névoa.",
+      "context_tags": ["single_target", "coop_synergy"],
+      "navigation": {
+        "direction": "Escadarias Descendentes",
+        "landmark_tell": "Procure as escadas com tapetes vermelhos e candelabros para descer os andares até o pátio final do Count Geonor.",
+        "priority": null
+      },
+      "tips": [
+        "Busque 30–50% de Cold Resistance em anéis ou runas antes da luta.",
+        "Na fase da névoa, corra em círculos e dê dodge roll no aviso sonoro do ataque do lobo."
+      ],
+      "coop_tip": "Um jogador segura o aggro do lobo enquanto o outro mantém maldições e dano contínuo.",
+      "priority": 9
+    },
+    {
+      "id": "camp_ascendancy_1",
+      "type": "level_up",
+      "condition": { "level": 22 },
+      "title": "1º Teste de Ascendência — Trial of the Sekhemas",
+      "summary": "Desbloqueie sua Ascendência no Ato 2.",
+      "context_tags": ["single_target"],
+      "tips": [
+        "Fale com Balbala e entre no Trial of the Sekhemas com Honra e Resistências atualizadas.",
+        "Evite aflições que reduzem velocidade de movimento ou recuperação."
+      ],
+      "priority": 10
+    },
+    {
+      "id": "camp_town_act2",
+      "type": "zone_enter",
+      "condition": { "zone_contains": "Ardura Caravan" },
+      "title": "Cidade Ato 2 — Ardura Caravan",
+      "summary": "Atualize resistências de Fogo e Raio para o deserto.",
+      "context_tags": ["town_vendor"],
+      "tips": [
+        "Priorize Fire e Lightning Resistance nos vendors e nas runas.",
+        "Desencante raros extras para manter estoque de Regal Shards."
+      ],
+      "priority": 6
+    },
+    {
+      "id": "camp_keth",
+      "type": "zone_enter",
+      "condition": { "zone_contains": "Keth" },
+      "title": "Ato 2 — Keth (Kabala, Constrictor Queen: +2 Passivas)",
+      "summary": "Chefe opcional nas ruínas para +2 Pontos Passivos permanentes.",
+      "context_tags": ["single_target", "coop_synergy"],
+      "navigation": {
+        "direction": "Bordas / Arena Circular",
+        "landmark_tell": "Procure uma arena circular de pedra cercada por pilares quebrados nas ruínas de Keth (Kabala).",
+        "priority": "optional_passive"
+      },
+      "tips": [
+        "Derrote Kabala para ganhar +2 Pontos de Skill Passiva permanentes.",
+        "Fique atento às cobras que cercam a borda da arena."
+      ],
+      "coop_tip": "Chame sua dupla antes de entrar na arena circular da Kabala para ambos pegarem +2 Passivas.",
+      "priority": 10
+    },
+    {
+      "id": "camp_deshar",
+      "type": "zone_enter",
+      "condition": { "zone_contains": "Deshar" },
+      "title": "Ato 2 — Deshar (Carta Caída: +2 Passivas)",
+      "summary": "Procure o corpo caído nas ruínas para a quest Final Letter (+2 Passivas).",
+      "context_tags": ["town_vendor", "coop_synergy"],
+      "navigation": {
+        "direction": "NE / Ruínas Internas",
+        "landmark_tell": "Explore os becos e pátios das ruínas procurando o ícone de exclamação do corpo caído (Final Letter) antes de sair para Path of Mourning.",
+        "priority": "optional_passive"
+      },
+      "tips": [
+        "Pegue a Final Letter no corpo caído e entregue para Shambrin na Ardura Caravan para +2 Passivas.",
+        "A saída principal segue pela direção oposta à entrada de Deshar."
+      ],
+      "coop_tip": "Avise a dupla assim que localizar o corpo caído em Deshar — o item de quest cai para todos.",
+      "priority": 10
+    },
+    {
+      "id": "camp_spires_of_deshar",
+      "type": "zone_enter",
+      "condition": { "zone_contains": "Spires of Deshar" },
+      "title": "Ato 2 — Spires of Deshar (Altar de Garukhan: +10% Res Raio)",
+      "summary": "Interaja com o altar das Irmãs de Garukhan para +10% Lightning Resistance permanente.",
+      "context_tags": ["single_target", "coop_synergy"],
+      "navigation": {
+        "direction": "Pontes Elevadas / Beco Lateral",
+        "landmark_tell": "Procure uma plataforma lateral com estátua brilhante (Sisters of Garukhan Shrine) antes de atravessar até o topo das torres.",
+        "priority": "optional_resistance"
+      },
+      "tips": [
+        "Clique no altar das Sisters of Garukhan para ganhar +10% Lightning Resistance permanente.",
+        "Excelente reforço defensivo antes do chefe final do Ato 2 (Jamanra)."
+      ],
+      "coop_tip": "Marque o altar no chão ou abra portal para seu parceiro clicar e pegar +10% Lightning Resistance.",
+      "priority": 9
+    },
+    {
+      "id": "camp_town_act3",
+      "type": "zone_enter",
+      "condition": { "zone_contains": "Ziggurat Encampment" },
+      "title": "Cidade Ato 3 — Ziggurat Encampment",
+      "summary": "Reforce Chaos Resistance e confira upgrades de Cetro/Peitoral.",
+      "context_tags": ["town_vendor", "forgemaster_craft"],
+      "tips": [
+        "Adicione Chaos Resistance em anéis, cinto ou runas.",
+        "Pressione ⌥S na bancada de craft para receber dicas rápidas da sua build."
+      ],
+      "priority": 7
+    },
+    {
+      "id": "camp_azak_bog",
+      "type": "zone_enter",
+      "condition": { "zone_contains": "Azak Bog" },
+      "title": "Ato 3 — Azak Bog (Ignagduk / Bog Witch: +30 Espírito)",
+      "summary": "Derrote a Bog Witch para ganhar +30 Espírito permanente.",
+      "context_tags": ["single_target", "coop_synergy"],
+      "navigation": {
+        "direction": "Seguir Tochas & Pontes",
+        "landmark_tell": "Siga as trilhas marcadas por tochas acesas e pontes de madeira sobre o pântano até o acampamento da Ignagduk (Bog Witch).",
+        "priority": "optional_spirit"
+      },
+      "tips": [
+        "Garanta Fire Resistance alta para a luta contra Ignagduk, the Bog Witch.",
+        "Consuma a Gembloom Skull dropada para +30 Spirit permanente (essencial para Minions/Buffs)."
+      ],
+      "coop_tip": "Chame sua dupla antes de puxar a Bog Witch no Azak Bog para ambos receberem +30 Espírito permanente!",
+      "priority": 10
+    },
+    {
+      "id": "camp_ascendancy_2",
+      "type": "level_up",
+      "condition": { "level": 36 },
+      "title": "2º Teste de Ascendência — Trial of Chaos",
+      "summary": "Prepare defesa antes de alocar os pontos 3 e 4 da Ascendência.",
+      "context_tags": ["single_target", "coop_synergy"],
+      "tips": [
+        "No Trial of Chaos (Ato 3), evite modificadores que anulem sua defesa principal.",
+        "Revise seu pool de Vida e Energy Shield antes de ativar nós com reserva de Vida."
+      ],
+      "priority": 10
+    },
+    {
+      "id": "camp_jiquani_machinarium",
+      "type": "zone_enter",
+      "condition": { "zone_contains": "Jiquani" },
+      "title": "Ato 3 — Jiquani's Machinarium (Blackjaw: +10% Res Fogo)",
+      "summary": "Chefe opcional que concede +10% Fire Resistance permanente.",
+      "context_tags": ["single_target", "coop_synergy"],
+      "navigation": {
+        "direction": "Salas Laterais / Soul Cores",
+        "landmark_tell": "Procure os altares com Soul Cores para abrir portas seladas; a câmara lateral de fogo guarda Blackjaw, the Remnant.",
+        "priority": "optional_resistance"
+      },
+      "tips": [
+        "Derrote Blackjaw para obter o item de +10% Fire Resistance permanente.",
+        "Desvie do slam frontal com dodge roll para as costas dele."
+      ],
+      "coop_tip": "Avise o parceiro antes de abrir a câmara do Blackjaw para ambos receberem +10% Fire Resistance.",
+      "priority": 9
+    },
+    {
+      "id": "camp_ascendancy_3",
+      "type": "level_up",
+      "condition": { "level": 52 },
+      "title": "3º Teste de Ascendência (Atos 4–5 / Cruel)",
+      "summary": "Repita Freythorn/Azak Bog no Cruel (+40 Espírito) e faça a 3ª Ascendência.",
+      "context_tags": ["single_target", "coop_synergy"],
+      "tips": [
+        "No modo Cruel (Atos 4–6), derrote novamente Ignagduk no Azak Bog para +40 Espírito permanente (total 100 Espírito da campanha!).",
+        "Garanta 65%+ nas resistências elementais antes do 3º Teste de Ascendência."
+      ],
+      "coop_tip": "Lembre de chamar sua dupla nos chefes de Espírito/Passivas da segunda metade da campanha (Atos 4–6).",
+      "priority": 10
+    },
+    {
+      "id": "camp_ascendancy_4_endgame",
+      "type": "level_up",
+      "condition": { "level": 60 },
+      "title": "4º Teste de Ascendência & Preparação Endgame (Ato 6+)",
+      "summary": "Feche resistências em 75% e prepare-se para os Waystones (Atlas).",
+      "context_tags": ["single_target", "forgemaster_craft"],
+      "tips": [
+        "Feche o cap de 75% em Fire, Cold e Lightning Resistance antes de entrar em Mapas.",
+        "Complete todos os livros de +2 Passivas e +100 Espírito da campanha."
+      ],
+      "priority": 10
+    }
+  ]
+}

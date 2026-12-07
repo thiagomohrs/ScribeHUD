@@ -1,0 +1,128 @@
+{
+  "_comment": "Modelo oficial de guia para o ScribeHUD (Path of Exile 2). Copie este arquivo, renomeie para <sua_build>.json e preencha os campos.",
+  "guide_id": "poe2_1.0_classe_ascendencia_build",
+  "title": "Nome da Classe / Ascendência - Nome da Build (1.0)",
+  "author": "SeuUsuarioGitHub",
+  "game_version": "1.0.0",
+  "build_weights": {
+    "_comment": "Lista de palavras-chave procuradas nos modificadores ao copiar um item no jogo (Cmd + C / Ctrl + C). Ordem = prioridade.",
+    "sceptre": [
+      "Level of all Minion Skills",
+      "increased Spirit",
+      "Minions deal",
+      "Attack and Cast Speed"
+    ],
+    "wand": [
+      "Level of all Spell Skills",
+      "increased Spell Damage",
+      "Cast Speed",
+      "Critical Hit Chance"
+    ],
+    "sword": [
+      "Physical Damage",
+      "Attack Speed",
+      "Critical Hit Chance",
+      "Elemental Damage with Attacks"
+    ],
+    "helmet": [
+      "Level of all Minion Skills",
+      "Maximum Life",
+      "Energy Shield",
+      "Resistance"
+    ],
+    "body_armour": [
+      "Spirit",
+      "Maximum Life",
+      "Energy Shield",
+      "Armour",
+      "Resistance"
+    ],
+    "gloves": [
+      "Attack Speed",
+      "Maximum Life",
+      "Energy Shield",
+      "Resistance"
+    ],
+    "boots": [
+      "Movement Speed",
+      "Maximum Life",
+      "Energy Shield",
+      "Resistance"
+    ],
+    "amulet": [
+      "Level of all",
+      "Spirit",
+      "Maximum Life",
+      "Resistance"
+    ],
+    "ring": [
+      "Maximum Life",
+      "Resistance",
+      "Minions deal",
+      "Adds"
+    ],
+    "belt": [
+      "Maximum Life",
+      "Resistance",
+      "Flask",
+      "Charm"
+    ]
+  },
+  "triggers": [
+    {
+      "_comment": "TIPO 1: level_up — Dispara automaticamente quando o Client.txt registra 'is now level X'.",
+      "id": "lvl_1",
+      "type": "level_up",
+      "condition": {
+        "level": 1
+      },
+      "title": "Início da Campanha (Nível 1)",
+      "tips": [
+        "Habilidade inicial recomendada e como linkar os primeiros suportes.",
+        "Direção inicial na Árvore Passiva (ex: nós de dano elemental ou minions)."
+      ],
+      "coop_tip": "Opcional: Dica rápida de sinergia caso esteja jogando em dupla ou couch co-op."
+    },
+    {
+      "_comment": "TIPO 2: zone_enter — Dispara ao entrar em uma cidade, área de campanha ou mapa ('You have entered <Zona>.').",
+      "id": "zone_town_act1",
+      "type": "zone_enter",
+      "condition": {
+        "zone_contains": "Clearfell Encampment"
+      },
+      "title": "Checklist de Cidade (Ato 1)",
+      "vendor_regex": "movement|spirit|minion",
+      "tips": [
+        "Verifique vendedores por botas com Movement Speed.",
+        "Procure armas/cetros com +1 Nível de Gemas."
+      ]
+    },
+    {
+      "_comment": "TIPO 3: boss_encounter — Dispara ao entrar na arena de um chefe específico ou sub-zona.",
+      "id": "boss_act1_final",
+      "type": "boss_encounter",
+      "condition": {
+        "zone_contains": "Ogham Manor"
+      },
+      "title": "Preparação: Chefe Final do Ato 1",
+      "tips": [
+        "Garanta resistência de Fogo e Gelo nos anéis antes de iniciar a luta.",
+        "Use sua maldição e buffs ofensivos antes do chefe trocar de fase."
+      ],
+      "coop_tip": "Um jogador segura o agro enquanto o outro aplica exposição/maldição."
+    },
+    {
+      "_comment": "TIPO 4: screen_ocr — Dispara via Apple Vision OCR ao abrir uma interface específica do jogo.",
+      "id": "screen_forgemaster",
+      "type": "screen_ocr",
+      "condition": {
+        "text_contains": "Forgemaster's Bench"
+      },
+      "title": "Dica de Craft (Forgemaster's Bench)",
+      "tips": [
+        "Adicione Runas de Resistência Elemental nas armaduras para manter o cap durante a campanha.",
+        "Use a Salvage Bench em itens com sockets/quality para acumular Artificer's Shards."
+      ]
+    }
+  ]
+}

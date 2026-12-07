@@ -1,0 +1,17 @@
+# SwiftPM & Xcode build outputs
+.build/
+.swiftpm/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+DerivedData/
+
+# Release artifacts & temporary iconsets
+dist/
+*.iconset/
+*.dmg
+*.dmg.sha256
+
+# macOS system files
+.DS_Store
+.AppleDouble
+.LSOverride

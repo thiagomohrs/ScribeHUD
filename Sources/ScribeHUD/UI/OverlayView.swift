@@ -1,0 +1,508 @@
+import SwiftUI
+import AppKit
+
+struct OverlayView: View {
+    @ObservedObject var engine: GuideEngine
+
+    var body: some View {
+        VStack(spacing: 0) {
+            headerBar
+            Divider().overlay(Color.white.opacity(0.08))
+            buildStrip
+            if let item = engine.itemBanner {
+                Divider().overlay(Color.white.opacity(0.08))
+                itemBanner(item)
+            }
+            if let card = engine.activeCard {
+                Divider().overlay(Color.white.opacity(0.08))
+                activeCard(card)
+            }
+            if engine.isInteractive {
+                Divider().overlay(Color.white.opacity(0.08))
+                interactiveFooter
+            }
+        }
+        .frame(width: 380)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
+        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color.white.opacity(0.1), lineWidth: 0.5))
+        .preferredColorScheme(.dark)
+        .shadow(color: .black.opacity(0.5), radius: 20, y: 8)
+    }
+
+    // MARK: - Header
+
+    private var headerBar: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "scroll.fill")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.85))
+            Text("ScribeHUD")
+                .font(.system(size: 13, weight: .bold, design: .rounded))
+                .foregroundStyle(.white)
+
+            Spacer()
+
+            levelPill
+            zoneLabel
+            modeBadge
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+    }
+
+    private var levelPill: some View {
+        Text("Lv. \(engine.progress.currentLevel)")
+            .font(.system(size: 10, weight: .semibold, design: .monospaced))
+            .foregroundStyle(.white.opacity(0.9))
+            .padding(.horizontal, 7)
+            .padding(.vertical, 2)
+            .background(Capsule().fill(Color.blue.opacity(0.35)))
+    }
+
+    private var zoneLabel: some View {
+        Text(engine.progress.currentZone)
+            .font(.system(size: 10, weight: .medium))
+            .foregroundStyle(.white.opacity(0.6))
+            .lineLimit(1)
+            .truncationMode(.tail)
+            .frame(maxWidth: 100, alignment: .trailing)
+    }
+
+    private var modeBadge: some View {
+        let isInteractive = engine.isInteractive
+        return HStack(spacing: 4) {
+            Image(systemName: isInteractive ? "hand.tap.fill" : "lock.fill")
+                .font(.system(size: 8))
+            Text(isInteractive ? "Interativo ⌥G" : "Travado ⌥G")
+                .font(.system(size: 9, weight: .semibold))
+        }
+        .foregroundStyle(isInteractive ? .orange : .gray)
+        .padding(.horizontal, 7)
+        .padding(.vertical, 2)
+        .background(Capsule().fill(isInteractive ? Color.orange.opacity(0.2) : Color.gray.opacity(0.15)))
+    }
+
+    // MARK: - Build Strip
+
+    private var buildStrip: some View {
+        HStack(spacing: 8) {
+            HStack(spacing: 5) {
+                Image(systemName: "hammer.fill")
+                    .font(.system(size: 10))
+                    .foregroundStyle(.green.opacity(0.8))
+                Text(engine.activeBuild?.title ?? "Sem Build")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.9))
+                    .lineLimit(1)
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(RoundedRectangle(cornerRadius: 6).fill(Color.green.opacity(0.12)))
+
+            if let url = engine.activeBuild?.source?.externalURL,
+               let validURL = URL(string: url),
+               engine.isInteractive {
+                Button("Abrir Guia") {
+                    NSWorkspace.shared.open(validURL)
+                }
+                .font(.system(size: 9, weight: .medium))
+                .buttonStyle(.plain)
+                .foregroundStyle(.cyan)
+            }
+
+            Spacer()
+
+            guideChips
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+    }
+
+    private var guideChips: some View {
+        HStack(spacing: 4) {
+            ForEach(Array(engine.enabledGuides.prefix(3))) { guide in
+                Text(guide.category.displayName)
+                    .font(.system(size: 8, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.55))
+                    .padding(.horizontal, 5)
+                    .padding(.vertical, 2)
+                    .background(Capsule().fill(Color.white.opacity(0.06)))
+            }
+            if engine.enabledGuides.count > 3 {
+                Text("+\(engine.enabledGuides.count - 3)")
+                    .font(.system(size: 8, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.4))
+            }
+        }
+    }
+
+    // MARK: - Item Banner
+
+    private func itemBanner(_ item: ItemEvaluationResult) -> some View {
+        HStack(spacing: 10) {
+            gradeBadge(item.grade)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(item.itemName)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                HStack(spacing: 6) {
+                    Text(item.itemClass)
+                        .font(.system(size: 9))
+                        .foregroundStyle(.white.opacity(0.5))
+                    Text("Score: \(item.score)")
+                        .font(.system(size: 9, weight: .medium, design: .monospaced))
+                        .foregroundStyle(.white.opacity(0.7))
+                }
+            }
+            Spacer()
+            ForEach(Array(item.matchedStats.prefix(3).enumerated()), id: \.offset) { _, stat in
+                Text(stat.statName)
+                    .font(.system(size: 8, weight: .medium))
+                    .foregroundStyle(.green.opacity(0.8))
+                    .padding(.horizontal, 5)
+                    .padding(.vertical, 2)
+                    .background(Capsule().fill(Color.green.opacity(0.1)))
+            }
+            if engine.isInteractive {
+                Button {
+                    engine.dismissItemBanner()
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(.white.opacity(0.4))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(Color.yellow.opacity(0.04))
+    }
+
+    private func gradeBadge(_ grade: String) -> some View {
+        let color: Color = switch grade.lowercased() {
+        case "s", "ss", "sss": .red
+        case "a": .orange
+        case "b": .yellow
+        case "c": .green
+        default: .gray
+        }
+        return Text(grade.uppercased())
+            .font(.system(size: 10, weight: .black, design: .monospaced))
+            .foregroundStyle(color)
+            .frame(width: 28, height: 28)
+            .background(RoundedRectangle(cornerRadius: 6).fill(color.opacity(0.15)))
+    }
+
+    // MARK: - Active Card
+
+    private func activeCard(_ card: ComposedOverlayCard) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            // Badges + Title
+            HStack(spacing: 6) {
+                categoryBadge(card.sourceCategory?.displayName ?? "Guia")
+                triggerTypeBadge(card.triggerType.displayName)
+                Spacer()
+            }
+
+            Text(card.title)
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(.white)
+                .lineLimit(2)
+
+            if let summary = card.summary, !summary.isEmpty {
+                Text(summary)
+                    .font(.system(size: 10))
+                    .foregroundStyle(.white.opacity(0.6))
+                    .lineLimit(3)
+            }
+
+            // High-Visibility Navigation Block
+            if let nav = card.navigation {
+                navigationBlock(nav)
+            }
+
+            // General Tips
+            if !card.generalTips.isEmpty {
+                tipsSection(triggerId: card.triggerId, title: "Dicas Gerais", tips: card.generalTips)
+            }
+
+            // Build Override
+            if !card.buildOverrideTips.isEmpty || card.gemMilestone != nil {
+                buildOverrideSection(card)
+            }
+
+            // Vendor Regex
+            if let regex = card.vendorRegex, !regex.isEmpty {
+                vendorRegexRow(regex)
+            }
+
+            // Coop Tip
+            if let coop = card.coopTip, !coop.isEmpty {
+                coopRow(coop)
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+    }
+
+    private func navigationBlock(_ nav: NavigationHint) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 6) {
+                Label(nav.direction, systemImage: "location.north.fill")
+                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                    .foregroundStyle(.black)
+                    .padding(.horizontal, 8).padding(.vertical, 3)
+                    .background(Capsule().fill(Color.cyan))
+
+                if let badge = navigationPriorityBadge(nav.priority) {
+                    Text(badge.label)
+                        .font(.system(size: 10, weight: .heavy, design: .rounded))
+                        .foregroundStyle(badge.fg)
+                        .padding(.horizontal, 7).padding(.vertical, 3)
+                        .background(Capsule().fill(badge.bg))
+                }
+                Spacer()
+            }
+            Text(nav.landmarkTell)
+                .font(.system(size: 10.5, weight: .medium))
+                .foregroundStyle(.white.opacity(0.92))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(8)
+        .background(
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(Color.cyan.opacity(0.10))
+                .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Color.cyan.opacity(0.35), lineWidth: 1))
+        )
+    }
+
+    private func navigationPriorityBadge(_ priority: String?) -> (label: String, fg: Color, bg: Color)? {
+        switch priority {
+        case "optional_spirit": return ("+ESPÍRITO", .black, .orange)
+        case "optional_passive": return ("+2 PASSIVAS", .black, .yellow)
+        case "optional_resistance": return ("+10% RES", .white, .purple)
+        default: return nil
+        }
+    }
+
+    private func categoryBadge(_ category: String) -> some View {
+        Text(category)
+            .font(.system(size: 9, weight: .semibold))
+            .foregroundStyle(.blue)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(Capsule().fill(Color.blue.opacity(0.15)))
+    }
+
+    private func triggerTypeBadge(_ type: String) -> some View {
+        Text(type)
+            .font(.system(size: 9, weight: .medium))
+            .foregroundStyle(.purple)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(Capsule().fill(Color.purple.opacity(0.12)))
+    }
+
+    private func tipsSection(triggerId: String, title: String, tips: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(title)
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.5))
+                .textCase(.uppercase)
+
+            ForEach(Array(tips.enumerated()), id: \.offset) { index, tip in
+                tipRow(triggerId: triggerId, index: index, text: tip)
+            }
+        }
+    }
+
+    private func tipRow(triggerId: String, index: Int, text: String) -> some View {
+        let completed = engine.isTipCompleted(triggerId: triggerId, tipIndex: index)
+        return HStack(spacing: 6) {
+            Image(systemName: completed ? "checkmark.circle.fill" : "circle")
+                .font(.system(size: 11))
+                .foregroundStyle(completed ? .green : .white.opacity(0.3))
+            Text(text)
+                .font(.system(size: 10))
+                .foregroundStyle(completed ? .white.opacity(0.4) : .white.opacity(0.85))
+                .strikethrough(completed, color: .white.opacity(0.3))
+                .lineLimit(2)
+            Spacer()
+        }
+        .contentShape(Rectangle())
+        .onTapGesture {
+            if engine.isInteractive {
+                engine.toggleTipCompleted(triggerId: triggerId, tipIndex: index)
+            }
+        }
+    }
+
+    private func buildOverrideSection(_ card: ComposedOverlayCard) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 5) {
+                Image(systemName: "sparkles")
+                    .font(.system(size: 9))
+                    .foregroundStyle(.yellow)
+                Text("Dica da sua Build")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(.yellow.opacity(0.9))
+            }
+
+            if let milestone = card.gemMilestone {
+                HStack(spacing: 4) {
+                    ForEach(milestone.gems, id: \.self) { gem in
+                        Text(gem)
+                            .font(.system(size: 8, weight: .medium, design: .monospaced))
+                            .foregroundStyle(.yellow.opacity(0.85))
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 2)
+                            .background(Capsule().fill(Color.yellow.opacity(0.1)))
+                    }
+                }
+                if let note = milestone.ascendancyNote, !note.isEmpty {
+                    HStack(spacing: 4) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .font(.system(size: 8))
+                            .foregroundStyle(.orange)
+                        Text(note)
+                            .font(.system(size: 9))
+                            .foregroundStyle(.orange.opacity(0.85))
+                            .lineLimit(2)
+                    }
+                }
+            }
+
+            ForEach(Array(card.buildOverrideTips.enumerated()), id: \.offset) { _, tip in
+                HStack(spacing: 5) {
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 8, weight: .bold))
+                        .foregroundStyle(.yellow.opacity(0.5))
+                    Text(tip)
+                        .font(.system(size: 10))
+                        .foregroundStyle(.white.opacity(0.8))
+                        .lineLimit(2)
+                }
+            }
+        }
+        .padding(8)
+        .background(RoundedRectangle(cornerRadius: 8).fill(Color.yellow.opacity(0.05)))
+        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color.yellow.opacity(0.15), lineWidth: 0.5))
+    }
+
+    private func vendorRegexRow(_ regex: String) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: "text.badge.plus")
+                .font(.system(size: 9))
+                .foregroundStyle(.white.opacity(0.4))
+            Text(regex)
+                .font(.system(size: 9, design: .monospaced))
+                .foregroundStyle(.white.opacity(0.6))
+                .lineLimit(1)
+                .truncationMode(.middle)
+            Spacer()
+            if engine.isInteractive {
+                Button("Copiar") {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(regex, forType: .string)
+                }
+                .font(.system(size: 9, weight: .medium))
+                .buttonStyle(.plain)
+                .foregroundStyle(.cyan)
+            }
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 5)
+        .background(RoundedRectangle(cornerRadius: 6).fill(Color.white.opacity(0.04)))
+    }
+
+    private func coopRow(_ tip: String) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: "person.2.fill")
+                .font(.system(size: 10))
+                .foregroundStyle(.cyan)
+            Text(tip)
+                .font(.system(size: 10))
+                .foregroundStyle(.cyan.opacity(0.85))
+                .lineLimit(2)
+            Spacer()
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 5)
+        .background(RoundedRectangle(cornerRadius: 6).fill(Color.cyan.opacity(0.06)))
+    }
+
+    // MARK: - Footer
+
+    private var interactiveFooter: some View {
+        HStack(spacing: 12) {
+            Button {
+                engine.previousTrigger()
+            } label: {
+                HStack(spacing: 3) {
+                    Image(systemName: "arrow.left")
+                        .font(.system(size: 9, weight: .bold))
+                    Text("Anterior")
+                        .font(.system(size: 10, weight: .medium))
+                }
+                .foregroundStyle(.white.opacity(0.7))
+            }
+            .buttonStyle(.plain)
+
+            Spacer()
+
+            Text("\(engine.activeTriggerDisplayIndex)/\(engine.totalTriggersCount)")
+                .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                .foregroundStyle(.white.opacity(0.5))
+
+            Spacer()
+
+            Button {
+                engine.nextTrigger()
+            } label: {
+                HStack(spacing: 3) {
+                    Text("Próximo")
+                        .font(.system(size: 10, weight: .medium))
+                    Image(systemName: "arrow.right")
+                        .font(.system(size: 9, weight: .bold))
+                }
+                .foregroundStyle(.white.opacity(0.7))
+            }
+            .buttonStyle(.plain)
+
+            Divider().frame(height: 14).overlay(Color.white.opacity(0.1))
+
+            Button {
+                engine.markActiveTriggerCompleted()
+            } label: {
+                Image(systemName: "checkmark.circle")
+                    .font(.system(size: 13))
+                    .foregroundStyle(.green.opacity(0.8))
+            }
+            .buttonStyle(.plain)
+
+            Button {
+                engine.inspectClipboardItem()
+            } label: {
+                Image(systemName: "doc.text.magnifyingglass")
+                    .font(.system(size: 13))
+                    .foregroundStyle(.orange.opacity(0.85))
+            }
+            .buttonStyle(.plain)
+            .help("Inspecionar item copiado (⌥I)")
+
+            Button {
+                engine.triggerManualScreenScan()
+            } label: {
+                Image(systemName: "eye")
+                    .font(.system(size: 13))
+                    .foregroundStyle(.white.opacity(0.5))
+            }
+            .buttonStyle(.plain)
+            .help("Escanear tela / bancada (⌥S)")
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+    }
+}
