@@ -294,4 +294,18 @@ final class ScribeHUDTests: XCTestCase {
         let craftable2 = AnointCalculator.craftableRecipes(from: recipes, inventory: ["Ire": 2, "Guilt": 1])
         XCTAssertTrue(craftable2.contains { $0.notable == "Essence of the Mountain" })
     }
+
+    @MainActor
+    func testPreBossBriefingTriggersBeforeArena() throws {
+        let engine = GuideEngine(loadDiskData: true)
+        // Enter zone preceding Count Geonor (Ogham Manor)
+        engine.handleLogEvent(.zoneEntered(zoneName: "Ogham Village"))
+        XCTAssertNotNil(engine.upcomingBossCard)
+        XCTAssertEqual(engine.upcomingBossCard?.triggerId, "camp_boss_geonor")
+
+        // Entering the actual boss arena clears the pre-boss banner and activates the boss card
+        engine.handleLogEvent(.zoneEntered(zoneName: "Ogham Manor"))
+        XCTAssertNil(engine.upcomingBossCard)
+        XCTAssertEqual(engine.activeCard?.triggerId, "camp_boss_geonor")
+    }
 }

@@ -35,6 +35,10 @@ struct OverlayView: View {
                     .padding(.horizontal, 12)
                     .padding(.vertical, 8)
                 }
+                if let upcomingBoss = engine.upcomingBossCard {
+                    Divider().overlay(Color.white.opacity(0.08))
+                    upcomingBossBanner(upcomingBoss)
+                }
                 if let card = engine.activeCard {
                     Divider().overlay(Color.white.opacity(0.08))
                     activeCard(card)
@@ -600,6 +604,47 @@ struct OverlayView: View {
         }
         .padding(10)
         .background(Color.red.opacity(0.12))
+    }
+
+    private func upcomingBossBanner(_ boss: ComposedOverlayCard) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 6) {
+                Label("PRÓXIMO CHEFE — PREPARE-SE", systemImage: "flame.fill")
+                    .font(.system(size: 9.5, weight: .heavy, design: .rounded))
+                    .foregroundStyle(.orange)
+                Spacer()
+                if engine.isInteractive {
+                    Button("Ver Guia") { engine.openUpcomingBossGuide() }
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(.black)
+                        .padding(.horizontal, 7).padding(.vertical, 2)
+                        .background(Capsule().fill(Color.orange))
+                        .buttonStyle(.plain)
+                    Button { engine.dismissUpcomingBossCard() } label: {
+                        Image(systemName: "xmark").font(.system(size: 9)).foregroundStyle(.white.opacity(0.6))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            Text(boss.title)
+                .font(.system(size: 11.5, weight: .bold))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+            if let summary = boss.summary, !summary.isEmpty {
+                Text(summary)
+                    .font(.system(size: 10))
+                    .foregroundStyle(.white.opacity(0.8))
+                    .lineLimit(2)
+            }
+            if let firstTip = boss.generalTips.first {
+                Text("• \(firstTip)")
+                    .font(.system(size: 9.5, weight: .medium))
+                    .foregroundStyle(.yellow.opacity(0.95))
+                    .lineLimit(2)
+            }
+        }
+        .padding(10)
+        .background(Color.orange.opacity(0.12))
     }
 
     private var vendorQuickCopyBar: some View {

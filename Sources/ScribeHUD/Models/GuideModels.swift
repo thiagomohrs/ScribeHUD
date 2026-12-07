@@ -276,6 +276,7 @@ struct GuideTrigger: Codable, Identifiable, Equatable, Sendable {
     var coopTip: String?
     var contextTags: [String]
     var navigation: NavigationHint?
+    var preBossZones: [String]?
 
     enum CodingKeys: String, CodingKey {
         case id, type, level, title, summary, tips, priority, navigation
@@ -286,6 +287,7 @@ struct GuideTrigger: Codable, Identifiable, Equatable, Sendable {
         case vendorRegex = "vendor_regex"
         case coopTip = "coop_tip"
         case contextTags = "context_tags"
+        case preBossZones = "pre_boss_zones"
         case condition
     }
 
@@ -304,7 +306,8 @@ struct GuideTrigger: Codable, Identifiable, Equatable, Sendable {
         vendorRegex: String? = nil,
         coopTip: String? = nil,
         contextTags: [String] = [],
-        navigation: NavigationHint? = nil
+        navigation: NavigationHint? = nil,
+        preBossZones: [String]? = nil
     ) {
         self.id = id
         self.type = type
@@ -321,6 +324,7 @@ struct GuideTrigger: Codable, Identifiable, Equatable, Sendable {
         self.coopTip = coopTip
         self.contextTags = contextTags
         self.navigation = navigation
+        self.preBossZones = preBossZones
     }
 
     init(from decoder: Decoder) throws {
@@ -335,6 +339,7 @@ struct GuideTrigger: Codable, Identifiable, Equatable, Sendable {
         coopTip = try c.decodeIfPresent(String.self, forKey: .coopTip)
         contextTags = try c.decodeIfPresent([String].self, forKey: .contextTags) ?? []
         navigation = try c.decodeIfPresent(NavigationHint.self, forKey: .navigation)
+        preBossZones = try c.decodeIfPresent([String].self, forKey: .preBossZones)
 
         level = try c.decodeIfPresent(Int.self, forKey: .level)
         zonePattern = try c.decodeIfPresent(String.self, forKey: .zonePattern)
@@ -366,6 +371,7 @@ struct GuideTrigger: Codable, Identifiable, Equatable, Sendable {
         try c.encodeIfPresent(coopTip, forKey: .coopTip)
         try c.encode(contextTags, forKey: .contextTags)
         try c.encodeIfPresent(navigation, forKey: .navigation)
+        try c.encodeIfPresent(preBossZones, forKey: .preBossZones)
     }
 }
 

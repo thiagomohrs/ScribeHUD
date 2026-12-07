@@ -37,6 +37,7 @@ final class GuideEngine: ObservableObject {
     @Published var permanentRewards: [PermanentReward] = []
     @Published var completedRewardIds: Set<String> = []
     @Published var anointRecipes: [AnointRecipe] = []
+    @Published var upcomingBossCard: ComposedOverlayCard? = nil
 
     let splitTimer = SplitTimerManager()
 
@@ -443,6 +444,11 @@ final class GuideEngine: ObservableObject {
             }) {
                 activeTriggerIndex = matchIdx
                 let trig = entries[matchIdx].trigger
+                if trig.type == .bossEncounter {
+                    upcomingBossCard = nil
+                } else {
+                    updateUpcomingBoss(forZone: zone, entries: entries)
+                }
                 if trig.type == .bossEncounter || trig.contextTags.contains("single_target") {
                     bossCollapseTask?.cancel()
                     bossCollapseTask = Task { [weak self] in
@@ -451,6 +457,8 @@ final class GuideEngine: ObservableObject {
                         self?.isCompactMode = true
                     }
                 }
+            } else {
+                updateUpcomingBoss(forZone: zone, entries: entries)
             }
             lastStatusMessage = "Zona: \(zone)"
         case .playerDied(let charName):
@@ -661,6 +669,32 @@ final class GuideEngine: ObservableObject {
             activeTriggerIndex = idx; isOverlayVisible = true; isCompactMode = false
             showToast("Card fixado no Overlay!")
         } else { showToast("Ative o guia de campanha para fixar este passo") }
+    }
+
+    func updateUpcomingBoss(forZone zone: String, entries: [(guide: GuideModule, trigger: GuideTrigger)]) {
+        if let bossEntry = entries.first(where: { entry in
+            entry.trigger.preBossZones?.contains(where: { zone.localizedCaseInsensitiveContains($0) }) == true
+        }) {
+            upcomingBossCard = Self.composeCard(
+                trigger: bossEntry.trigger,
+                sourceGuide: bossEntry.guide,
+                activeBuild: activeBuild,
+                currentLevel: progress.currentLevel
+            )
+            showToast("⚔️ Próximo Chefe: \(bossEntry.trigger.title)", durationSeconds: 4)
+        } else {
+            upcomingBossCard = nil
+        }
+    }
+
+    func openUpcomingBossGuide() {
+        guard let boss = upcomingBossCard else { return }
+        pinTrigger(id: boss.triggerId)
+        upcomingBossCard = nil
+    }
+
+    func dismissUpcomingBossCard() {
+        upcomingBossCard = nil
     }
 
     // MARK: - Reset
