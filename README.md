@@ -100,6 +100,7 @@ Troque o idioma instantaneamente pelo menu **ScribeHUD → Idioma / Language** (
 | **`Option + S`** | Escaneia a tela/bancada/Death Recap/loja 1 vez via OCR local (`ScreenCaptureKit` + `Apple Vision`) |
 | **`Option + R`** | Copia instantaneamente `vendor_regex` da Build ativa para colar na loja (`Cmd + V`) |
 | **`Option + M`** | Alterna **Modo Compacto** (auto-ativado após 4s em arenas de chefe, mantendo as dicas do Boss sempre visíveis) |
+| **`Option + L`** | Mostra/oculta o **Croqui Esquemático de Layout da Área** (desenho minimalista com entrada, saída, WP, chefe e recompensas) |
 
 ### 5. Recursos Avançados (Fase 3)
 - **Análise Pós-Morte (`has been slain`):** Detecta mortes no `Client.txt`, audita automaticamente slots defasados/sem defesas (`EquippedGearTracker`) com botão **Trade 2** de 1 clique e permite usar `⌥S` no **Death Recap** para diagnosticar o tipo de dano fatal (Fogo, Gelo, Raio, Físico, Caos, DoT).
@@ -114,6 +115,12 @@ Troque o idioma instantaneamente pelo menu **ScribeHUD → Idioma / Language** (
 - **Perfis Multi-Personagem:** Detecta automaticamente mudanças de personagem no `Client.txt` (ou seleção manual no menu **Personagem Ativo**), alternando build vinculada, guias, progresso, equipamentos e splits.
 - **Assistente de Primeiro Uso (Onboarding Wizard):** Fluxo guiado em 3 passos na primeira abertura (`Client.txt`, permissões/ToS e teste interativo de `⌥G`, `⌥R` e `⌥I`).
 - **Exportação de Build & Progresso:** Copie um resumo completo em **Markdown** (pronto para Discord/Reddit/GitHub) ou exporte o pacote completo `.json` via menu.
+
+### 7. Evoluções da Fase 5 (Campanha & Endgame PoE 2 1.0)
+- **Croqui Esquemático de Layout da Área (`⌥L`):** `AreaLayoutView` (SwiftUI `Canvas`) desenha o padrão do mapa (`outer_ring`, `u_shape`, `diagonal_ne`, `river_follow`, `grid_city`, `corridor_boss`) com marcadores de Entrada, Saída, Waypoint, Boss e Recompensa, alternável via `⌥L` ou ícone de mapa no cabeçalho.
+- **Card Visual de Waystone — Risco em Cores (`⌥I`):** Ao copiar uma **Waystone** (`Cmd+C` → `⌥I`), o `WaystoneInspector` + `WaystoneCardView` analisa Tier, raridade, Corrupted, bônus (IIR/Pack Size/Waystones) e separa os mods em **Evitar** (vermelho) e **Procurar** (verde) contra as `waystone_rules` da Build ativa, com selo **Seguro / Atenção / Perigoso**.
+- **Aba Consolidada de Recompensas Permanentes:** Janela dedicada (**Recompensas Permanentes...** no menu) com todos os bônus permanentes dos Atos 1–6 (`+Espírito`, `+2 Passivas`, `+10% Resistências`), busca, checkboxes de conclusão, filtros (**Todas**, **Deveria ter pego**, **Ainda vou pegar**) e botão **Alfinete (Pin)** para fixar o passo diretamente no overlay.
+- **Calculadora de Unções (Anoints / Distilled Emotions):** Janela dedicada (**Calculadora de Unções (Anoints)...** no menu) com abas **Por Nó Notável / Build** (destacando nós relevantes para sua Build ativa) e **Minhas Emoções** (informe suas *Distilled Emotions* e veja todas as receitas craftáveis em tempo real).
 
 ---
 

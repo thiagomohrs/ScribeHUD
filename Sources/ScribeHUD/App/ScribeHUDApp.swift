@@ -23,6 +23,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var importWindow: NSWindow?
     private var onboardingWindow: NSWindow?
     private var splitHistoryWindow: NSWindow?
+    private var rewardsWindow: NSWindow?
+    private var anointWindow: NSWindow?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -47,6 +49,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         w.title = "Histórico de Splits — ScribeHUD"
         w.contentView = NSHostingView(rootView: SplitHistoryView(engine: engine))
         w.center(); w.isReleasedWhenClosed = false; splitHistoryWindow = w
+        NSApp.activate(ignoringOtherApps: true); w.makeKeyAndOrderFront(nil)
+    }
+
+    func openPermanentRewardsWindow() {
+        if let w = rewardsWindow { NSApp.activate(ignoringOtherApps: true); w.makeKeyAndOrderFront(nil); return }
+        let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 580, height: 520), styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
+        w.title = "Recompensas Permanentes — ScribeHUD"
+        w.contentView = NSHostingView(rootView: PermanentRewardsView(engine: engine))
+        w.center(); w.isReleasedWhenClosed = false; rewardsWindow = w
+        NSApp.activate(ignoringOtherApps: true); w.makeKeyAndOrderFront(nil)
+    }
+
+    func openAnointCalculatorWindow() {
+        if let w = anointWindow { NSApp.activate(ignoringOtherApps: true); w.makeKeyAndOrderFront(nil); return }
+        let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 560, height: 520), styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
+        w.title = "Calculadora de Unções (Anoints) — ScribeHUD"
+        w.contentView = NSHostingView(rootView: AnointView(engine: engine))
+        w.center(); w.isReleasedWhenClosed = false; anointWindow = w
         NSApp.activate(ignoringOtherApps: true); w.makeKeyAndOrderFront(nil)
     }
 
@@ -157,6 +177,11 @@ struct MenuBarContent: View {
         Button(engine.isCompactMode ? "Expandir Overlay (⌥M)" : "Modo Compacto (⌥M)") {
             engine.toggleCompactMode()
         }
+        Button(engine.showAreaLayout ? "Ocultar Croqui da Área (⌥L)" : "Mostrar Croqui da Área (⌥L)") {
+            engine.toggleAreaLayout()
+        }
+        Button("Recompensas Permanentes...") { appDelegate.openPermanentRewardsWindow() }
+        Button("Calculadora de Unções (Anoints)...") { appDelegate.openAnointCalculatorWindow() }
         Button(engine.alwaysShowOverlay ? "☑ Sempre Visível (Ignorar Foco)" : "☐ Sempre Visível (Ignorar Foco)") {
             engine.toggleAlwaysShowOverlay()
         }

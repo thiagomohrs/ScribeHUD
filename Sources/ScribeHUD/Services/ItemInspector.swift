@@ -15,8 +15,10 @@ struct ParsedItem: Equatable, Sendable {
 
 final class ItemInspector {
     var onItemEvaluated: ((ItemEvaluationResult, ParsedItem) -> Void)?
+    var onWaystoneEvaluated: ((WaystoneEvaluationResult) -> Void)?
     var onNoItemFound: (() -> Void)?
     var weightsProvider: (() -> [String: [String: Double]])?
+    var waystoneRulesProvider: (() -> WaystoneRules?)?
 
     init() {}
 
@@ -24,8 +26,17 @@ final class ItemInspector {
 
     @discardableResult
     func inspectClipboardOnce() -> Bool {
-        guard let text = NSPasteboard.general.string(forType: .string),
-              let item = Self.parseClipboardText(text),
+        guard let text = NSPasteboard.general.string(forType: .string) else {
+            onNoItemFound?()
+            return false
+        }
+
+        if let waystone = WaystoneInspector.evaluateWaystone(text: text, rules: waystoneRulesProvider?() ?? .defaultRules) {
+            onWaystoneEvaluated?(waystone)
+            return true
+        }
+
+        guard let item = Self.parseClipboardText(text),
               let weights = weightsProvider?() else {
             onNoItemFound?()
             return false

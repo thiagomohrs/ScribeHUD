@@ -245,4 +245,38 @@ final class ScribeHUDTests: XCTestCase {
         let png = try XCTUnwrap(rep.representation(using: .png, properties: [:]))
         try png.write(to: url)
     }
+
+    func testPhase5WaystoneRewardsAndAnoints() throws {
+        // 1. Waystone Risk Classification
+        let dangerousMap = "Item Class: Waystones\nRarity: Rare\nBlighted Reach\nWaystone (Tier 15)\n--------\nWaystone Tier: 15\nItem Rarity: +85%\nMonster Pack Size: +28%\nWaystone Drop Chance: +140%\n--------\nMonsters Reflect 18% of Elemental Damage\nPlayers have 60% less Recovery Rate of Life and Energy Shield\n42% increased Item Rarity\n20% increased Monster Pack Size\n--------\nCorrupted"
+        let wsResult = try XCTUnwrap(WaystoneInspector.evaluateWaystone(text: dangerousMap))
+        XCTAssertEqual(wsResult.tier, 15)
+        XCTAssertTrue(wsResult.isCorrupted)
+        XCTAssertEqual(wsResult.riskLevel, .dangerous)
+        XCTAssertGreaterThanOrEqual(wsResult.avoidMatches.count, 2)
+        XCTAssertGreaterThanOrEqual(wsResult.seekMatches.count, 2)
+
+        let safeMap = "Item Class: Waystones\nRarity: Magic\nWaystone (Tier 4)\n--------\nWaystone Tier: 4\n30% increased Item Rarity\n15% increased Monster Pack Size"
+        let safeResult = try XCTUnwrap(WaystoneInspector.evaluateWaystone(text: safeMap))
+        XCTAssertEqual(safeResult.riskLevel, .safe)
+        XCTAssertTrue(safeResult.avoidMatches.isEmpty)
+
+        // 2. Permanent Rewards "Deveria ter pego" filter
+        let rewards = PermanentRewardsLoader.loadBundledRewards()
+        XCTAssertGreaterThanOrEqual(rewards.count, 10)
+        let shouldHave = PermanentRewardsLoader.filter(rewards, completedIds: ["rew_act1_beira_cold"], currentAct: 2, filter: .shouldHave, search: "")
+        XCTAssertFalse(shouldHave.contains { $0.id == "rew_act1_beira_cold" })
+        XCTAssertTrue(shouldHave.allSatisfy { $0.act <= 2 })
+        XCTAssertTrue(shouldHave.contains { $0.id == "rew_act1_king_mists_spirit" })
+
+        // 3. Anoint Calculator from Distilled Emotions inventory (multiplicity check)
+        let recipes = AnointCalculator.loadBundledRecipes()
+        XCTAssertGreaterThanOrEqual(recipes.count, 10)
+        let craftable1 = AnointCalculator.craftableRecipes(from: recipes, inventory: ["Ire": 1, "Guilt": 1, "Greed": 1])
+        XCTAssertTrue(craftable1.contains { $0.notable == "Restless Dead" })
+        XCTAssertFalse(craftable1.contains { $0.notable == "Essence of the Mountain" })
+
+        let craftable2 = AnointCalculator.craftableRecipes(from: recipes, inventory: ["Ire": 2, "Guilt": 1])
+        XCTAssertTrue(craftable2.contains { $0.notable == "Essence of the Mountain" })
+    }
 }

@@ -1,0 +1,114 @@
+[
+  {
+    "id": "anoint_lord_of_horrors",
+    "notable": "Lord of Horrors",
+    "emotions": ["Isolation", "Suffering", "Fear"],
+    "effect": "Minions têm 12% menos reserva de Espírito (essencial para ampliar o exército de Arsonists/Spectres).",
+    "tags": ["minion", "spirit", "infernalist", "witch"]
+  },
+  {
+    "id": "anoint_restless_dead",
+    "notable": "Restless Dead",
+    "emotions": ["Ire", "Guilt", "Greed"],
+    "effect": "Minions revivem 25% mais rápido. Ótima unção barata para campanha e início de mapas.",
+    "tags": ["minion", "infernalist", "witch", "budget"]
+  },
+  {
+    "id": "anoint_grave_digging",
+    "notable": "Gravedigger",
+    "emotions": ["Guilt", "Greed", "Paranoia"],
+    "effect": "+15% velocidade de revive de Minions e +20% Vida máxima de Minions.",
+    "tags": ["minion", "life", "infernalist", "witch"]
+  },
+  {
+    "id": "anoint_relentless_fallen",
+    "notable": "Relentless Fallen",
+    "emotions": ["Greed", "Paranoia", "Envy"],
+    "effect": "Minions têm +20% velocidade de movimento e +10% velocidade de ataque e conjuração.",
+    "tags": ["minion", "speed", "infernalist", "witch"]
+  },
+  {
+    "id": "anoint_necrotised_flesh",
+    "notable": "Necrotised Flesh",
+    "emotions": ["Envy", "Disgust", "Despair"],
+    "effect": "Minions ganham +40% de Vida máxima e 10% menos recuperação de vida (ótimo com Clerics/Hellhound).",
+    "tags": ["minion", "defense", "infernalist", "witch"]
+  },
+  {
+    "id": "anoint_growing_swarm",
+    "notable": "Growing Swarm",
+    "emotions": ["Ire", "Paranoia", "Envy"],
+    "effect": "Minions causam +25% de dano aumentado e têm +15% de área de efeito (ótimo para Arsonists).",
+    "tags": ["minion", "damage", "aoe", "infernalist", "witch"]
+  },
+  {
+    "id": "anoint_spirit_bond",
+    "notable": "Crystalline Flesh",
+    "emotions": ["Paranoia", "Envy", "Disgust"],
+    "effect": "+15% Resistência Elemental de Minions e +12% Energy Shield máximo.",
+    "tags": ["minion", "energy_shield", "resistance", "infernalist"]
+  },
+  {
+    "id": "anoint_patient_barrier",
+    "notable": "Patient Barrier",
+    "emotions": ["Despair", "Fear", "Suffering"],
+    "effect": "+60% Energy Shield máximo; recarga de Energy Shield inicia 20% mais devagar.",
+    "tags": ["energy_shield", "defense", "infernalist", "witch", "sorceress"]
+  },
+  {
+    "id": "anoint_enhanced_barrier",
+    "notable": "Enhanced Barrier",
+    "emotions": ["Greed", "Envy", "Fear"],
+    "effect": "+25% Energy Shield máximo e +25% taxa de recarga de Energy Shield.",
+    "tags": ["energy_shield", "defense", "witch", "sorceress"]
+  },
+  {
+    "id": "anoint_essence_of_the_mountain",
+    "notable": "Essence of the Mountain",
+    "emotions": ["Ire", "Ire", "Guilt"],
+    "effect": "Ganha +5% de dano extra como Cold e +15% Cold Resistance (opção ultra barata).",
+    "tags": ["elemental", "cold", "resistance", "budget"]
+  },
+  {
+    "id": "anoint_wild_storm",
+    "notable": "Wild Storm",
+    "emotions": ["Paranoia", "Despair", "Fear"],
+    "effect": "+15% mais dano máximo de Raio (top tier para builds de Lightning / Spark / Archmage).",
+    "tags": ["elemental", "lightning", "sorceress", "ranger"]
+  },
+  {
+    "id": "anoint_burn_away",
+    "notable": "Burn Away",
+    "emotions": ["Guilt", "Paranoia", "Disgust"],
+    "effect": "+15% dano de Fogo e inimigos atingidos têm -5% Fire Resistance (sinergia com Ignite/Arsonists).",
+    "tags": ["elemental", "fire", "infernalist", "witch"]
+  },
+  {
+    "id": "anoint_heavy_buffer",
+    "notable": "Heavy Buffer",
+    "emotions": ["Disgust", "Despair", "Suffering"],
+    "effect": "+40% Energy Shield máximo e +15% redução de dano físico enquanto com ES ativo.",
+    "tags": ["energy_shield", "defense", "endgame"]
+  },
+  {
+    "id": "anoint_beef",
+    "notable": "Beef",
+    "emotions": ["Ire", "Guilt", "Paranoia"],
+    "effect": "+25 Força (+50 Vida máxima e facilita requisitos de armadura/gemas vermelhas).",
+    "tags": ["life", "attributes", "budget", "warrior", "mercenary"]
+  },
+  {
+    "id": "anoint_pure_power",
+    "notable": "Pure Power",
+    "emotions": ["Envy", "Fear", "Isolation"],
+    "effect": "+2% dano de Raio por 10 de Inteligência (escala massiva para builds de INT).",
+    "tags": ["elemental", "lightning", "intelligence", "sorceress"]
+  },
+  {
+    "id": "anoint_prism_guard",
+    "notable": "Prism Guard",
+    "emotions": ["Guilt", "Disgust", "Despair"],
+    "effect": "+1% a todas as Resistências Elementais Máximas e +12% a todas as Resistências Elementais.",
+    "tags": ["resistance", "defense", "endgame", "infernalist"]
+  }
+]

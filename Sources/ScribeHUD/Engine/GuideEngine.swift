@@ -32,6 +32,11 @@ final class GuideEngine: ObservableObject {
     @Published var characters: [CharacterProfile] = []
     @Published var activeCharacterName: String = "Personagem Padrão"
     @Published var hasCompletedOnboarding: Bool = false
+    @Published var showAreaLayout: Bool = false
+    @Published var waystoneBanner: WaystoneEvaluationResult? = nil
+    @Published var permanentRewards: [PermanentReward] = []
+    @Published var completedRewardIds: Set<String> = []
+    @Published var anointRecipes: [AnointRecipe] = []
 
     let splitTimer = SplitTimerManager()
 
@@ -44,8 +49,10 @@ final class GuideEngine: ObservableObject {
     private let directoryWatcher = DirectoryWatcher(debounceInterval: 0.3)
     private let characterStore = CharacterProfileStore()
     private let onboardingKey = "ScribeHUD.HasCompletedOnboarding.v1"
+    private let completedRewardsKey = "ScribeHUD.CompletedPermanentRewards.v1"
     private let store: GuideProgressStore
     private var bannerDismissTask: Task<Void, Never>?
+    private var waystoneDismissTask: Task<Void, Never>?
     private var deathDismissTask: Task<Void, Never>?
     private var toastDismissTask: Task<Void, Never>?
     private var bossCollapseTask: Task<Void, Never>?
@@ -148,6 +155,11 @@ final class GuideEngine: ObservableObject {
         self.alwaysShowOverlay = store.state.alwaysShowOverlay ?? false
         self.tradeLeague = store.state.tradeLeague ?? TradeLinkGenerator.defaultLeague
         self.hasCompletedOnboarding = UserDefaults.standard.bool(forKey: onboardingKey)
+        self.permanentRewards = PermanentRewardsLoader.loadBundledRewards()
+        self.anointRecipes = AnointCalculator.loadBundledRecipes()
+        if let savedRewards = UserDefaults.standard.array(forKey: completedRewardsKey) as? [String] {
+            self.completedRewardIds = Set(savedRewards)
+        }
         self.screenScanner.recognitionLanguages = self.language.ocrLanguages
         self.splitTimer.objectWillChange
             .sink { [weak self] _ in self?.objectWillChange.send() }
@@ -189,8 +201,14 @@ final class GuideEngine: ObservableObject {
         itemInspector.weightsProvider = { [weak self] in
             self?.activeBuild?.buildWeights ?? [:]
         }
+        itemInspector.waystoneRulesProvider = { [weak self] in
+            self?.activeBuild?.waystoneRules ?? .defaultRules
+        }
         itemInspector.onItemEvaluated = { [weak self] result, parsed in
             Task { @MainActor in self?.handleItemEvaluation(result, parsed: parsed) }
+        }
+        itemInspector.onWaystoneEvaluated = { [weak self] result in
+            Task { @MainActor in self?.handleWaystoneEvaluation(result) }
         }
         screenScanner.triggersProvider = { [weak self] in
             self?.allActiveEntries.map(\.trigger).filter { $0.type == .screenOCR } ?? []
@@ -596,6 +614,53 @@ final class GuideEngine: ObservableObject {
         guard panel.runModal() == .OK, let url = panel.url,
               let data = try? ProgressExporter.encodeJSONBundle(character: currentCharacterSnapshot(), build: activeBuild) else { return }
         try? data.write(to: url, options: .atomic); showToast("Pacote JSON exportado!")
+    }
+
+    // MARK: - Phase 5: Area Layout, Waystones, Permanent Rewards & Anoints
+
+    var estimatedCurrentAct: Int {
+        switch progress.currentLevel {
+        case ..<17: return 1; case 17..<33: return 2; case 33..<46: return 3
+        case 46..<53: return 4; case 53..<60: return 5; default: return 6
+        }
+    }
+
+    var activeBuildKeywords: [String] {
+        guard let build = activeBuild else { return [] }
+        var keys = [build.characterClass.lowercased()]
+        if let asc = build.ascendancy?.lowercased() { keys.append(asc) }
+        if build.buildWeights.values.flatMap(\.keys).contains(where: { $0.lowercased().contains("minion") }) { keys.append("minion") }
+        if build.buildWeights.values.flatMap(\.keys).contains(where: { $0.lowercased().contains("spirit") }) { keys.append("spirit") }
+        return Array(Set(keys))
+    }
+
+    func toggleAreaLayout() {
+        showAreaLayout.toggle()
+        showToast(showAreaLayout ? "Croqui da área exibido (⌥L)" : "Croqui da área oculto")
+    }
+
+    func handleWaystoneEvaluation(_ result: WaystoneEvaluationResult) {
+        itemBanner = nil; waystoneBanner = result
+        waystoneDismissTask?.cancel()
+        waystoneDismissTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 14 * 1_000_000_000)
+            guard !Task.isCancelled else { return }
+            self?.waystoneBanner = nil
+        }
+    }
+
+    func dismissWaystoneBanner() { waystoneDismissTask?.cancel(); waystoneBanner = nil }
+
+    func togglePermanentReward(id: String) {
+        if completedRewardIds.contains(id) { completedRewardIds.remove(id) } else { completedRewardIds.insert(id) }
+        UserDefaults.standard.set(Array(completedRewardIds), forKey: completedRewardsKey)
+    }
+
+    func pinTrigger(id: String) {
+        if let idx = allActiveEntries.firstIndex(where: { $0.trigger.id == id }) {
+            activeTriggerIndex = idx; isOverlayVisible = true; isCompactMode = false
+            showToast("Card fixado no Overlay!")
+        } else { showToast("Ative o guia de campanha para fixar este passo") }
     }
 
     // MARK: - Reset

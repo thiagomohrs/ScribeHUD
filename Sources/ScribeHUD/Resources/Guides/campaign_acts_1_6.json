@@ -44,7 +44,14 @@
       "navigation": {
         "direction": "Borda Externa / Centro-Norte",
         "landmark_tell": "Siga a borda externa até achar a clareira com fogueira/estacas de ritual (Beira) e a saída para Grelwood/Mud Burrow.",
-        "priority": "optional_resistance"
+        "priority": "optional_resistance",
+        "layout_pattern": "outer_ring",
+        "layout_markers": [
+          { "x": 0.18, "y": 0.82, "label": "Entrada", "type": "entrance" },
+          { "x": 0.50, "y": 0.22, "label": "Beira (+10% Cold)", "type": "reward" },
+          { "x": 0.52, "y": 0.52, "label": "WP", "type": "waypoint" },
+          { "x": 0.84, "y": 0.24, "label": "Grelwood", "type": "exit" }
+        ]
       },
       "tips": [
         "Beira of the Rotten Pack dropa cabeça que concede +10% Cold Resistance permanente.",
@@ -63,7 +70,14 @@
       "navigation": {
         "direction": "Seguir Caminhos de Terra",
         "landmark_tell": "Os caminhos de terra convergem para a Árvore das Runas no centro e ramificam direto para Grim Tangle e Red Vale.",
-        "priority": null
+        "priority": null,
+        "layout_pattern": "diagonal_ne",
+        "layout_markers": [
+          { "x": 0.16, "y": 0.80, "label": "Entrada", "type": "entrance" },
+          { "x": 0.50, "y": 0.50, "label": "Árvore / WP", "type": "waypoint" },
+          { "x": 0.82, "y": 0.20, "label": "Grim Tangle", "type": "exit" },
+          { "x": 0.80, "y": 0.72, "label": "Red Vale", "type": "exit" }
+        ]
       },
       "tips": [
         "Converse com Una na Árvore das Runas no centro do mapa.",
@@ -81,7 +95,14 @@
       "navigation": {
         "direction": "Bordas Externas",
         "landmark_tell": "Contorne a borda externa procurando uma arena cercada por totens de corvo (Crowbell) e as entradas para Freythorn e Ogham Farmlands.",
-        "priority": "optional_passive"
+        "priority": "optional_passive",
+        "layout_pattern": "outer_ring",
+        "layout_markers": [
+          { "x": 0.15, "y": 0.55, "label": "Entrada", "type": "entrance" },
+          { "x": 0.45, "y": 0.18, "label": "Crowbell (+2 Pass.)", "type": "reward" },
+          { "x": 0.82, "y": 0.30, "label": "Freythorn", "type": "exit" },
+          { "x": 0.80, "y": 0.78, "label": "Ogham", "type": "exit" }
+        ]
       },
       "tips": [
         "Derrote o Crowbell para receber o livro de +2 Pontos de Skill Passiva.",
@@ -100,7 +121,14 @@
       "navigation": {
         "direction": "Seguir Altares Rituais",
         "landmark_tell": "Procure os 3 altares de Ritual iluminados por velas vermelhas; o 4º altar na clareira final invoca o King in the Mists.",
-        "priority": "optional_spirit"
+        "priority": "optional_spirit",
+        "layout_pattern": "u_shape",
+        "layout_markers": [
+          { "x": 0.18, "y": 0.22, "label": "Entrada", "type": "entrance" },
+          { "x": 0.30, "y": 0.74, "label": "Altar 1-2", "type": "waypoint" },
+          { "x": 0.72, "y": 0.72, "label": "Altar 3", "type": "waypoint" },
+          { "x": 0.80, "y": 0.24, "label": "King (+30 Spirit)", "type": "boss" }
+        ]
       },
       "tips": [
         "Ative e limpe os 3 rituais menores antes de enfrentar o King in the Mists.",
@@ -164,7 +192,13 @@
       "navigation": {
         "direction": "Bordas / Arena Circular",
         "landmark_tell": "Procure uma arena circular de pedra cercada por pilares quebrados nas ruínas de Keth (Kabala).",
-        "priority": "optional_passive"
+        "priority": "optional_passive",
+        "layout_pattern": "grid_city",
+        "layout_markers": [
+          { "x": 0.16, "y": 0.80, "label": "Entrada", "type": "entrance" },
+          { "x": 0.50, "y": 0.52, "label": "WP", "type": "waypoint" },
+          { "x": 0.78, "y": 0.24, "label": "Kabala (+2 Pass.)", "type": "boss" }
+        ]
       },
       "tips": [
         "Derrote Kabala para ganhar +2 Pontos de Skill Passiva permanentes.",
@@ -183,7 +217,13 @@
       "navigation": {
         "direction": "NE / Ruínas Internas",
         "landmark_tell": "Explore os becos e pátios das ruínas procurando o ícone de exclamação do corpo caído (Final Letter) antes de sair para Path of Mourning.",
-        "priority": "optional_passive"
+        "priority": "optional_passive",
+        "layout_pattern": "grid_city",
+        "layout_markers": [
+          { "x": 0.18, "y": 0.82, "label": "Entrada", "type": "entrance" },
+          { "x": 0.52, "y": 0.48, "label": "Carta (+2 Pass.)", "type": "reward" },
+          { "x": 0.84, "y": 0.20, "label": "Path of Mourning", "type": "exit" }
+        ]
       },
       "tips": [
         "Pegue a Final Letter no corpo caído e entregue para Shambrin na Ardura Caravan para +2 Passivas.",
@@ -253,7 +293,13 @@
       "navigation": {
         "direction": "Seguir Tochas & Pontes",
         "landmark_tell": "Siga as trilhas marcadas por tochas acesas e pontes de madeira sobre o pântano até o acampamento da Ignagduk (Bog Witch).",
-        "priority": "optional_spirit"
+        "priority": "optional_spirit",
+        "layout_pattern": "river_follow",
+        "layout_markers": [
+          { "x": 0.16, "y": 0.76, "label": "Entrada", "type": "entrance" },
+          { "x": 0.48, "y": 0.50, "label": "Tochas / Ponte", "type": "waypoint" },
+          { "x": 0.82, "y": 0.22, "label": "Bog Witch (+30 Sp)", "type": "boss" }
+        ]
       },
       "tips": [
         "Garanta Fire Resistance alta para a luta contra Ignagduk, the Bog Witch.",
@@ -304,7 +350,13 @@
       "navigation": {
         "direction": "Câmara Central / Portal",
         "landmark_tell": "Siga os corredores iluminados por energia Vaal vermelha até a câmara circular de Doryani.",
-        "priority": null
+        "priority": null,
+        "layout_pattern": "corridor_boss",
+        "layout_markers": [
+          { "x": 0.16, "y": 0.50, "label": "Entrada", "type": "entrance" },
+          { "x": 0.50, "y": 0.50, "label": "Corredor Vaal", "type": "waypoint" },
+          { "x": 0.84, "y": 0.50, "label": "Doryani", "type": "boss" }
+        ]
       },
       "tips": [
         "Garanta 60%+ em Fire, Cold e Lightning Resistance; desvie do feixe rotativo correndo junto à base do mech.",

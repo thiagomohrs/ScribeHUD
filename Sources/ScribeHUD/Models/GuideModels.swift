@@ -92,6 +92,7 @@ struct BuildProfile: Codable, Identifiable, Equatable, Sendable {
     var ascendancy: String?
     var vendorRegex: String?
     var dynamicVendorRegex: [LevelRegexRule]?
+    var waystoneRules: WaystoneRules?
     var buildWeights: [String: [String: Double]]
     var gemProgression: [GemProgressionStep]
     var situationalOverrides: [String: [String]]
@@ -108,6 +109,7 @@ struct BuildProfile: Codable, Identifiable, Equatable, Sendable {
         case ascendancy
         case vendorRegex = "vendor_regex"
         case dynamicVendorRegex = "dynamic_vendor_regex"
+        case waystoneRules = "waystone_rules"
         case buildWeights = "build_weights"
         case gemProgression = "gem_progression"
         case situationalOverrides = "situational_overrides"
@@ -124,6 +126,7 @@ struct BuildProfile: Codable, Identifiable, Equatable, Sendable {
         ascendancy: String? = nil,
         vendorRegex: String? = nil,
         dynamicVendorRegex: [LevelRegexRule]? = nil,
+        waystoneRules: WaystoneRules? = nil,
         buildWeights: [String: [String: Double]] = [:],
         gemProgression: [GemProgressionStep] = [],
         situationalOverrides: [String: [String]] = [:]
@@ -138,6 +141,7 @@ struct BuildProfile: Codable, Identifiable, Equatable, Sendable {
         self.ascendancy = ascendancy
         self.vendorRegex = vendorRegex
         self.dynamicVendorRegex = dynamicVendorRegex
+        self.waystoneRules = waystoneRules
         self.buildWeights = buildWeights
         self.gemProgression = gemProgression
         self.situationalOverrides = situationalOverrides
@@ -155,6 +159,7 @@ struct BuildProfile: Codable, Identifiable, Equatable, Sendable {
         ascendancy = try c.decodeIfPresent(String.self, forKey: .ascendancy)
         vendorRegex = try c.decodeIfPresent(String.self, forKey: .vendorRegex)
         dynamicVendorRegex = try c.decodeIfPresent([LevelRegexRule].self, forKey: .dynamicVendorRegex)
+        waystoneRules = try c.decodeIfPresent(WaystoneRules.self, forKey: .waystoneRules)
         gemProgression = try c.decodeIfPresent([GemProgressionStep].self, forKey: .gemProgression) ?? []
         situationalOverrides = try c.decodeIfPresent([String: [String]].self, forKey: .situationalOverrides) ?? [:]
 
@@ -231,11 +236,15 @@ struct NavigationHint: Codable, Equatable, Sendable {
     var direction: String
     var landmarkTell: String
     var priority: String?
+    var layoutPattern: String?
+    var layoutMarkers: [LayoutMarker]?
 
     enum CodingKeys: String, CodingKey {
         case direction
         case landmarkTell = "landmark_tell"
         case priority
+        case layoutPattern = "layout_pattern"
+        case layoutMarkers = "layout_markers"
     }
 }
 

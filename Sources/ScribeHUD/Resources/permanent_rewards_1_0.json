@@ -1,0 +1,132 @@
+[
+  {
+    "id": "rew_act1_beira_cold",
+    "act": 1,
+    "zone_name": "Clearfell",
+    "boss_or_quest": "Beira of the Rotten Pack",
+    "reward_type": "resistance",
+    "reward_value": "+10% Cold Resistance",
+    "how_to_get": "Siga a borda externa de Clearfell até a clareira com fogueira/estacas de ritual e derrote Beira; consuma a cabeça dropada.",
+    "trigger_id": "camp_clearfell"
+  },
+  {
+    "id": "rew_act1_crowbell_passives",
+    "act": 1,
+    "zone_name": "Hunting Grounds",
+    "boss_or_quest": "The Crowbell",
+    "reward_type": "passive",
+    "reward_value": "+2 Pontos Passivos",
+    "how_to_get": "Contorne a borda externa de Hunting Grounds até a arena cercada por totens de corvo e derrote o Crowbell para o livro de passivas.",
+    "trigger_id": "camp_hunting_grounds"
+  },
+  {
+    "id": "rew_act1_king_mists_spirit",
+    "act": 1,
+    "zone_name": "Freythorn",
+    "boss_or_quest": "The King in the Mists",
+    "reward_type": "spirit",
+    "reward_value": "+30 Espírito",
+    "how_to_get": "Ative e limpe os 3 altares de Ritual iluminados por velas vermelhas, depois enfrente o King in the Mists no 4º altar e consuma a Gembloom Skull.",
+    "trigger_id": "camp_freythorn"
+  },
+  {
+    "id": "rew_act2_kabala_passives",
+    "act": 2,
+    "zone_name": "Keth",
+    "boss_or_quest": "Kabala, Constrictor Queen",
+    "reward_type": "passive",
+    "reward_value": "+2 Pontos Passivos",
+    "how_to_get": "Encontre a arena circular de pedra cercada por pilares quebrados nas ruínas de Keth e derrote Kabala.",
+    "trigger_id": "camp_keth"
+  },
+  {
+    "id": "rew_act2_deshar_letter_passives",
+    "act": 2,
+    "zone_name": "Deshar",
+    "boss_or_quest": "Final Letter (Shambrin)",
+    "reward_type": "passive",
+    "reward_value": "+2 Pontos Passivos",
+    "how_to_get": "Encontre o corpo caído nos becos das ruínas de Deshar, pegue a Final Letter e entregue para Shambrin na Ardura Caravan.",
+    "trigger_id": "camp_deshar"
+  },
+  {
+    "id": "rew_act2_garukhan_lightning",
+    "act": 2,
+    "zone_name": "Spires of Deshar",
+    "boss_or_quest": "Sisters of Garukhan Shrine",
+    "reward_type": "resistance",
+    "reward_value": "+10% Lightning Resistance",
+    "how_to_get": "Encontre a plataforma lateral com a estátua brilhante das Irmãs de Garukhan em Spires of Deshar e interaja com o altar.",
+    "trigger_id": "camp_spires_of_deshar"
+  },
+  {
+    "id": "rew_act3_ignagduk_spirit",
+    "act": 3,
+    "zone_name": "Azak Bog",
+    "boss_or_quest": "Ignagduk, the Bog Witch",
+    "reward_type": "spirit",
+    "reward_value": "+30 Espírito",
+    "how_to_get": "Siga as trilhas com tochas acesas e pontes de madeira no Azak Bog, derrote a Bog Witch e consuma a Gembloom Skull.",
+    "trigger_id": "camp_azak_bog"
+  },
+  {
+    "id": "rew_act3_blackjaw_fire",
+    "act": 3,
+    "zone_name": "Jiquani's Machinarium",
+    "boss_or_quest": "Blackjaw, the Remnant",
+    "reward_type": "resistance",
+    "reward_value": "+10% Fire Resistance",
+    "how_to_get": "Use um Soul Core para abrir a câmara lateral de fogo em Jiquani's Machinarium e derrote Blackjaw.",
+    "trigger_id": "camp_jiquani_machinarium"
+  },
+  {
+    "id": "rew_act4_cruel_cold",
+    "act": 4,
+    "zone_name": "Clearfell (Cruel / Ato 4)",
+    "boss_or_quest": "Beira of the Rotten Pack (Cruel)",
+    "reward_type": "resistance",
+    "reward_value": "+10% Cold Resistance",
+    "how_to_get": "Repita o chefe opcional Beira na segunda metade da campanha (Ato 4) para compensar a penalidade elemental.",
+    "trigger_id": "camp_ascendancy_3"
+  },
+  {
+    "id": "rew_act4_cruel_passives",
+    "act": 4,
+    "zone_name": "Hunting Grounds (Cruel / Ato 4)",
+    "boss_or_quest": "The Crowbell (Cruel)",
+    "reward_type": "passive",
+    "reward_value": "+2 Pontos Passivos",
+    "how_to_get": "Derrote o Crowbell novamente no Ato 4 / Cruel para mais +2 Pontos Passivos permanentes.",
+    "trigger_id": "camp_ascendancy_3"
+  },
+  {
+    "id": "rew_act5_cruel_lightning",
+    "act": 5,
+    "zone_name": "Spires of Deshar (Cruel / Ato 5)",
+    "boss_or_quest": "Sisters of Garukhan Shrine (Cruel)",
+    "reward_type": "resistance",
+    "reward_value": "+10% Lightning Resistance",
+    "how_to_get": "Interaja novamente com o altar das Irmãs de Garukhan no Ato 5 para +10% Lightning Resistance.",
+    "trigger_id": "camp_ascendancy_3"
+  },
+  {
+    "id": "rew_act6_ignagduk_spirit",
+    "act": 6,
+    "zone_name": "Azak Bog (Cruel / Ato 6)",
+    "boss_or_quest": "Ignagduk, the Bog Witch (Cruel)",
+    "reward_type": "spirit",
+    "reward_value": "+40 Espírito (Total 100)",
+    "how_to_get": "Derrote Ignagduk no Ato 6 / Cruel para os últimos +40 Espírito permanentes da campanha (completando 100 Espírito).",
+    "trigger_id": "camp_ascendancy_4_endgame"
+  },
+  {
+    "id": "rew_act6_blackjaw_fire",
+    "act": 6,
+    "zone_name": "Jiquani's Machinarium (Cruel / Ato 6)",
+    "boss_or_quest": "Blackjaw, the Remnant (Cruel)",
+    "reward_type": "resistance",
+    "reward_value": "+10% Fire Resistance",
+    "how_to_get": "Derrote Blackjaw no Ato 6 / Cruel para fechar o bônus permanente de Fire Resistance antes dos Waystones.",
+    "trigger_id": "camp_ascendancy_4_endgame"
+  }
+]

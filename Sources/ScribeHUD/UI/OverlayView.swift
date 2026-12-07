@@ -29,6 +29,14 @@ struct OverlayView: View {
                     Divider().overlay(Color.white.opacity(0.08))
                     itemBanner(item)
                 }
+                if let waystone = engine.waystoneBanner {
+                    Divider().overlay(Color.white.opacity(0.08))
+                    WaystoneCardView(result: waystone, isInteractive: engine.isInteractive) {
+                        engine.dismissWaystoneBanner()
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                }
                 if let card = engine.activeCard {
                     Divider().overlay(Color.white.opacity(0.08))
                     activeCard(card)
@@ -66,6 +74,14 @@ struct OverlayView: View {
             zoneLabel
             modeBadge
             if engine.isInteractive {
+                Button { engine.toggleAreaLayout() } label: {
+                    Image(systemName: engine.showAreaLayout ? "map.fill" : "map")
+                        .font(.system(size: 10))
+                        .foregroundStyle(engine.showAreaLayout ? .cyan : .white.opacity(0.7))
+                }
+                .buttonStyle(.plain)
+                .help("Croqui da Área (⌥L)")
+
                 Button { engine.toggleCompactMode() } label: {
                     Image(systemName: "rectangle.compress.vertical")
                         .font(.system(size: 10))
@@ -250,6 +266,9 @@ struct OverlayView: View {
             // High-Visibility Navigation Block
             if let nav = card.navigation {
                 navigationBlock(nav)
+                if engine.showAreaLayout && (nav.layoutPattern != nil || !(nav.layoutMarkers ?? []).isEmpty) {
+                    AreaLayoutView(navigation: nav, zoneTitle: card.title)
+                }
             }
 
             // General Tips

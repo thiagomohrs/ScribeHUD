@@ -69,6 +69,11 @@ fi
 if [[ -d "Sources/ScribeHUD/Resources/Guides" ]]; then
     cp -R "Sources/ScribeHUD/Resources/Guides" "${APP_DIR}/Contents/Resources/"
 fi
+for json_file in permanent_rewards_1_0.json anoints_1_0.json; do
+    if [[ -f "Sources/ScribeHUD/Resources/${json_file}" ]]; then
+        cp "Sources/ScribeHUD/Resources/${json_file}" "${APP_DIR}/Contents/Resources/"
+    fi
+done
 
 # Copy Info.plist
 cp "Sources/ScribeHUD/App/Info.plist" "${APP_DIR}/Contents/Info.plist"

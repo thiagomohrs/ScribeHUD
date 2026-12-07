@@ -18,6 +18,28 @@
     { "min_level": 36, "max_level": 55, "regex": "movement|\\+2.*minion|spirit|resistance" },
     { "min_level": 56, "max_level": 100, "regex": "movement|\\+[34].*minion|spirit|energy shield" }
   ],
+  "waystone_rules": {
+    "avoid_mods": [
+      "cannot leech",
+      "no regeneration",
+      "less recovery rate",
+      "reflect",
+      "steal charges",
+      "elemental weakness",
+      "minus maximum player resistances",
+      "penetrates",
+      "burning ground",
+      "temporal chains"
+    ],
+    "seek_mods": [
+      "increased item rarity",
+      "monster pack size",
+      "rare monsters",
+      "magic monsters",
+      "increased gold",
+      "waystones found"
+    ]
+  },
   "build_weights": {
     "Sceptre": {
       "+Level of all Minion Skills": 10.0,
