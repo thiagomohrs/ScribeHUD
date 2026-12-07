@@ -5,6 +5,7 @@ import Vision
 
 final class ScreenScanner {
     var scanOnlyWhenGameFocused: Bool = false
+    var recognitionLanguages: [String] = ["en-US"]
     var triggersProvider: (() -> [GuideTrigger])?
     var onTriggersMatched: (([GuideTrigger]) -> Void)?
     var onError: ((String) -> Void)?
@@ -62,14 +63,14 @@ final class ScreenScanner {
         config.minimumFrameInterval = CMTime(value: 1, timescale: 30)
 
         let image = try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: config)
-        return try Self.recognizeText(in: image)
+        return try Self.recognizeText(in: image, languages: recognitionLanguages)
     }
 
-    private static func recognizeText(in image: CGImage) throws -> String {
+    private static func recognizeText(in image: CGImage, languages: [String] = ["en-US", "pt-BR"]) throws -> String {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .fast
         request.usesLanguageCorrection = false
-        request.recognitionLanguages = ["en-US", "pt-BR"]
+        request.recognitionLanguages = languages
 
         let handler = VNImageRequestHandler(cgImage: image, options: [:])
         try handler.perform([request])

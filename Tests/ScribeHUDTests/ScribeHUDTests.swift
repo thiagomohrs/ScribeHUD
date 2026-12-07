@@ -116,6 +116,23 @@ final class ScribeHUDTests: XCTestCase {
         XCTAssertEqual(m2.count, 0)
     }
 
+    func testLocalizationAndMultiLanguageParsing() {
+        XCTAssertEqual(AppLanguage.allCases.count, 10)
+        for lang in AppLanguage.allCases {
+            for key in L10nKey.allCases {
+                XCTAssertFalse(L10n.t(key, lang).isEmpty, "Missing translation for \(key) in \(lang)")
+            }
+        }
+
+        XCTAssertEqual(LogWatcher.parseLine("2026/12/07 10:00:00 [INFO] : MinhaBruxa (Infernalist) agora é nível 22"), .levelUp(level: 22, characterName: "MinhaBruxa"))
+        XCTAssertEqual(LogWatcher.parseLine("2026/12/07 10:01:00 [INFO] : Você entrou em Freythorn."), .zoneEntered(zoneName: "Freythorn"))
+        XCTAssertEqual(LogWatcher.parseLine("2026/12/07 10:02:00 [INFO] : Vous avez pénétré dans Clearfell."), .zoneEntered(zoneName: "Clearfell"))
+        XCTAssertEqual(LogWatcher.parseLine("2026/12/07 10:03:00 [INFO] : Ihr habt Ogham Manor betreten."), .zoneEntered(zoneName: "Ogham Manor"))
+
+        let ptItem = ItemInspector.parseClipboardText("Classe do Item: Cetros\nRaridade: Raro\nCetro Infernal\n+2 to Level of all Minion Skills")
+        XCTAssertEqual(ptItem?.itemClass, "Sceptre")
+    }
+
     // MARK: - Helpers
 
     private func zlibCompress(_ string: String) -> Data {

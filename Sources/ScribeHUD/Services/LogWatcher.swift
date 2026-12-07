@@ -138,31 +138,49 @@ final class LogWatcher {
 
     static func parseLine(_ line: String) -> LogEvent? {
         let range = NSRange(line.startIndex..., in: line)
-
         let nsLine = line as NSString
 
-        if let match = try? NSRegularExpression(
-            pattern: "(?:([A-Za-z0-9_]+)\\s+(?:\\([^)]*\\)\\s+)?)?is now level (\\d+)",
-            options: []
-        ).firstMatch(in: line, options: [], range: range),
-           match.numberOfRanges >= 3 {
-            let charNameRange = match.range(at: 1)
-            let levelRange = match.range(at: 2)
-            let charName = charNameRange.location != NSNotFound
-                ? nsLine.substring(with: charNameRange)
-                : nil
-            let level = Int(nsLine.substring(with: levelRange)) ?? 0
-            return .levelUp(level: level, characterName: charName)
+        let levelPatterns = [
+            "(?:([A-Za-z0-9_]+)\\s+(?:\\([^)]*\\)\\s+)?)?is now level (\\d+)",
+            "(?:([A-Za-z0-9_]+)\\s+(?:\\([^)]*\\)\\s+)?)?agora é nível (\\d+)",
+            "(?:([A-Za-z0-9_]+)\\s+(?:\\([^)]*\\)\\s+)?)?ahora es nivel (\\d+)",
+            "(?:([A-Za-z0-9_]+)\\s+(?:\\([^)]*\\)\\s+)?)?ist jetzt Stufe (\\d+)",
+            "(?:([A-Za-z0-9_]+)\\s+(?:\\([^)]*\\)\\s+)?)?est maintenant niveau (\\d+)",
+            "(?:([A-Za-z0-9_]+)\\s+(?:\\([^)]*\\)\\s+)?)?теперь (\\d+) уровня",
+            "(?:([A-Za-z0-9_]+)\\s+(?:\\([^)]*\\)\\s+)?)?레벨 (\\d+)",
+            "(?:([A-Za-z0-9_]+)\\s+(?:\\([^)]*\\)\\s+)?)?レベル(\\d+)になりました",
+            "(?:([A-Za-z0-9_]+)\\s+(?:\\([^)]*\\)\\s+)?)?已达到\\s*(\\d+)\\s*级",
+            "(?:([A-Za-z0-9_]+)\\s+(?:\\([^)]*\\)\\s+)?)?เลเวล\\s*(\\d+)"
+        ]
+        for pattern in levelPatterns {
+            if let match = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]).firstMatch(in: line, options: [], range: range),
+               match.numberOfRanges >= 3 {
+                let charNameRange = match.range(at: 1)
+                let levelRange = match.range(at: 2)
+                let charName = charNameRange.location != NSNotFound ? nsLine.substring(with: charNameRange) : nil
+                let level = Int(nsLine.substring(with: levelRange)) ?? 0
+                return .levelUp(level: level, characterName: charName)
+            }
         }
 
-        if let match = try? NSRegularExpression(
-            pattern: "You have entered (.+?)\\.",
-            options: []
-        ).firstMatch(in: line, options: [], range: range),
-           match.numberOfRanges >= 2 {
-            let zoneRange = match.range(at: 1)
-            let zoneName = nsLine.substring(with: zoneRange)
-            return .zoneEntered(zoneName: zoneName)
+        let zonePatterns = [
+            "You have entered (.+?)\\.",
+            "Você entrou em (.+?)\\.",
+            "Has entrado (?:a|en) (.+?)\\.",
+            "Ihr habt (.+?) betreten\\.",
+            "Vous avez pénétré dans (.+?)\\.",
+            "Вы вошли в область (.+?)\\.",
+            "(.+?)에 진입했습니다\\.",
+            "(.+?)に入りました。",
+            "你已进入(.+?)。",
+            "คุณได้เข้าสู่\\s*(.+?)(?:\\.|$)"
+        ]
+        for pattern in zonePatterns {
+            if let match = try? NSRegularExpression(pattern: pattern, options: []).firstMatch(in: line, options: [], range: range),
+               match.numberOfRanges >= 2 {
+                let zoneName = nsLine.substring(with: match.range(at: 1)).trimmingCharacters(in: .whitespaces)
+                return .zoneEntered(zoneName: zoneName)
+            }
         }
 
         return nil

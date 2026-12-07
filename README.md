@@ -72,6 +72,25 @@ Acessível diretamente pela barra de menus com 3 abas:
 
 ---
 
+## 🌍 Idiomas Suportados (Top 10 PoE 2)
+
+Troque o idioma instantaneamente pelo menu **ScribeHUD → Idioma / Language** (sem reiniciar o app). A troca atualiza a interface, o reconhecimento OCR (`Apple Vision`) e o parser multilíngue de `Client.txt` / área de transferência:
+
+| Idioma | Código | Interface | Log `Client.txt` & Clipboard | OCR (`Vision`) |
+| :--- | :---: | :---: | :---: | :---: |
+| 🇧🇷 **Português (Brasil)** | `pt-BR` | ✅ | ✅ | ✅ |
+| 🇺🇸 **English** | `en` | ✅ | ✅ | ✅ |
+| 🇪🇸 **Español** | `es` | ✅ | ✅ | ✅ |
+| 🇩🇪 **Deutsch** | `de` | ✅ | ✅ | ✅ |
+| 🇫🇷 **Français** | `fr` | ✅ | ✅ | ✅ |
+| 🇷🇺 **Русский** | `ru` | ✅ | ✅ | ✅ |
+| 🇰🇷 **한국어 (Coreano)** | `ko` | ✅ | ✅ | ✅ |
+| 🇯🇵 **日本語 (Japonês)** | `ja` | ✅ | ✅ | ✅ |
+| 🇨🇳 **简体中文 (Chinês Simplificado)** | `zh-Hans` | ✅ | ✅ | ✅ |
+| 🇹🇭 **ไทย (Tailandês)** | `th` | ✅ | ✅ | ✅ |
+
+---
+
 ## ⌨️ Atalhos Globais
 
 | Atalho | Ação |

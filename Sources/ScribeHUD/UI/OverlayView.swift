@@ -73,7 +73,7 @@ struct OverlayView: View {
         return HStack(spacing: 4) {
             Image(systemName: isInteractive ? "hand.tap.fill" : "lock.fill")
                 .font(.system(size: 8))
-            Text(isInteractive ? "Interativo ⌥G" : "Travado ⌥G")
+            Text(isInteractive ? engine.t(.interactiveMode) : engine.t(.lockedMode))
                 .font(.system(size: 9, weight: .semibold))
         }
         .foregroundStyle(isInteractive ? .orange : .gray)
@@ -90,7 +90,7 @@ struct OverlayView: View {
                 Image(systemName: "hammer.fill")
                     .font(.system(size: 10))
                     .foregroundStyle(.green.opacity(0.8))
-                Text(engine.activeBuild?.title ?? "Sem Build")
+                Text(engine.activeBuild?.title ?? engine.t(.noBuild))
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.9))
                     .lineLimit(1)
@@ -102,7 +102,7 @@ struct OverlayView: View {
             if let url = engine.activeBuild?.source?.externalURL,
                let validURL = URL(string: url),
                engine.isInteractive {
-                Button("Abrir Guia") {
+                Button(engine.t(.openGuide)) {
                     NSWorkspace.shared.open(validURL)
                 }
                 .font(.system(size: 9, weight: .medium))
@@ -121,7 +121,7 @@ struct OverlayView: View {
     private var guideChips: some View {
         HStack(spacing: 4) {
             ForEach(Array(engine.enabledGuides.prefix(3))) { guide in
-                Text(guide.category.displayName)
+                Text(guide.category.displayName(in: engine.language))
                     .font(.system(size: 8, weight: .medium))
                     .foregroundStyle(.white.opacity(0.55))
                     .padding(.horizontal, 5)
@@ -201,8 +201,8 @@ struct OverlayView: View {
         VStack(alignment: .leading, spacing: 10) {
             // Badges + Title
             HStack(spacing: 6) {
-                categoryBadge(card.sourceCategory?.displayName ?? "Guia")
-                triggerTypeBadge(card.triggerType.displayName)
+                categoryBadge(card.sourceCategory?.displayName(in: engine.language) ?? engine.t(.catCampaign))
+                triggerTypeBadge(card.triggerType.displayName(in: engine.language))
                 Spacer()
             }
 
@@ -225,7 +225,7 @@ struct OverlayView: View {
 
             // General Tips
             if !card.generalTips.isEmpty {
-                tipsSection(triggerId: card.triggerId, title: "Dicas Gerais", tips: card.generalTips)
+                tipsSection(triggerId: card.triggerId, title: engine.t(.generalTips), tips: card.generalTips)
             }
 
             // Build Override
@@ -280,9 +280,9 @@ struct OverlayView: View {
 
     private func navigationPriorityBadge(_ priority: String?) -> (label: String, fg: Color, bg: Color)? {
         switch priority {
-        case "optional_spirit": return ("+ESPÍRITO", .black, .orange)
-        case "optional_passive": return ("+2 PASSIVAS", .black, .yellow)
-        case "optional_resistance": return ("+10% RES", .white, .purple)
+        case "optional_spirit": return (engine.t(.badgeSpirit), .black, .orange)
+        case "optional_passive": return (engine.t(.badgePassives), .black, .yellow)
+        case "optional_resistance": return (engine.t(.badgeResistance), .white, .purple)
         default: return nil
         }
     }
@@ -443,7 +443,7 @@ struct OverlayView: View {
                 HStack(spacing: 3) {
                     Image(systemName: "arrow.left")
                         .font(.system(size: 9, weight: .bold))
-                    Text("Anterior")
+                    Text(engine.t(.previous))
                         .font(.system(size: 10, weight: .medium))
                 }
                 .foregroundStyle(.white.opacity(0.7))
@@ -462,7 +462,7 @@ struct OverlayView: View {
                 engine.nextTrigger()
             } label: {
                 HStack(spacing: 3) {
-                    Text("Próximo")
+                    Text(engine.t(.next))
                         .font(.system(size: 10, weight: .medium))
                     Image(systemName: "arrow.right")
                         .font(.system(size: 9, weight: .bold))

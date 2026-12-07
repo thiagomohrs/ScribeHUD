@@ -66,7 +66,7 @@ struct MenuBarContent: View {
 
     var body: some View {
         // Status Header
-        Text("Build Ativa: \(engine.activeBuild?.title ?? "Nenhuma")")
+        Text("\(engine.t(.menuActiveBuild)): \(engine.activeBuild?.title ?? engine.t(.noBuild))")
             .font(.headline)
         Text("Lv. \(engine.progress.currentLevel) · \(engine.progress.currentZone)")
             .font(.subheadline)
@@ -78,12 +78,12 @@ struct MenuBarContent: View {
         Divider()
 
         // Import
-        Button("Vincular / Importar Build...") {
+        Button(engine.t(.menuImportBuild)) {
             appDelegate.openImportBuildWindow()
         }
 
         // Active Build Submenu
-        Menu("Build Ativa") {
+        Menu(engine.t(.menuActiveBuild)) {
             ForEach(engine.availableBuilds) { build in
                 Button {
                     engine.selectBuild(build)
@@ -98,13 +98,28 @@ struct MenuBarContent: View {
         }
 
         // Active Guides Submenu
-        Menu("Guias Ativos (\(engine.enabledGuides.count))") {
+        Menu("\(engine.t(.menuActiveGuides)) (\(engine.enabledGuides.count))") {
             ForEach(engine.availableGuides) { guide in
                 Button {
                     engine.toggleGuide(id: guide.guideId)
                 } label: {
                     let checked = engine.isGuideEnabled(guide.guideId)
-                    Text("\(checked ? "☑" : "☐") [\(guide.category.displayName)] \(guide.title)")
+                    Text("\(checked ? "☑" : "☐") [\(guide.category.displayName(in: engine.language))] \(guide.title)")
+                }
+            }
+        }
+
+        // Language Submenu (Top 10 PoE 2 Languages)
+        Menu("\(engine.t(.menuLanguage)) (\(engine.language.rawValue))") {
+            ForEach(AppLanguage.allCases) { lang in
+                Button {
+                    engine.setLanguage(lang)
+                } label: {
+                    if engine.language == lang {
+                        Label(lang.displayName, systemImage: "checkmark")
+                    } else {
+                        Text(lang.displayName)
+                    }
                 }
             }
         }
@@ -112,32 +127,32 @@ struct MenuBarContent: View {
         Divider()
 
         // Overlay & Manual ToS-Compliant Actions
-        Button(engine.isOverlayVisible ? "Ocultar Overlay" : "Mostrar Overlay") {
+        Button(engine.isOverlayVisible ? engine.t(.menuHideOverlay) : engine.t(.menuShowOverlay)) {
             engine.toggleOverlayVisibility()
         }
-        Button(engine.isInteractive ? "Travar Click-Through (⌥G)" : "Modo Interativo (⌥G)") {
+        Button(engine.isInteractive ? engine.t(.menuLockClickThrough) : engine.t(.menuInteractive)) {
             engine.toggleInteractiveMode()
         }
-        Button("Inspecionar Item Copiado (⌥I)") {
+        Button(engine.t(.menuInspectItem)) {
             engine.inspectClipboardItem()
         }
-        Button("Escanear Tela / Bancada (⌥S)") {
+        Button(engine.t(.menuScanScreen)) {
             engine.triggerManualScreenScan()
         }
 
         Divider()
 
         // File & Library Actions
-        Button("Abrir Pasta de Builds...") { engine.openBuildsFolder() }
-        Button("Abrir Pasta de Guias...") { engine.openGuidesFolder() }
-        Button("Recarregar Biblioteca") { engine.reloadLibrary() }
-        Button("Selecionar Client.txt...") { engine.selectCustomLogFile() }
-        Button("Resetar Progresso") { engine.resetProgress() }
+        Button(engine.t(.menuOpenBuilds)) { engine.openBuildsFolder() }
+        Button(engine.t(.menuOpenGuides)) { engine.openGuidesFolder() }
+        Button(engine.t(.menuReloadLibrary)) { engine.reloadLibrary() }
+        Button(engine.t(.menuSelectClient)) { engine.selectCustomLogFile() }
+        Button(engine.t(.menuResetProgress)) { engine.resetProgress() }
 
         Divider()
 
         // Quit
-        Button("Sair do ScribeHUD") {
+        Button(engine.t(.menuQuit)) {
             NSApp.terminate(nil)
         }
     }

@@ -21,6 +21,7 @@ final class GuideEngine: ObservableObject {
     @Published var isWatchingLog: Bool = false
     @Published var isScreenScannerEnabled: Bool = true
     @Published var lastStatusMessage: String? = nil
+    @Published var language: AppLanguage = .systemDefault
 
     // MARK: - Private Services
 
@@ -124,6 +125,8 @@ final class GuideEngine: ObservableObject {
     init(store: GuideProgressStore = GuideProgressStore(), loadDiskData: Bool = true) {
         self.store = store
         self.progress = store.state
+        self.language = store.state.language ?? .systemDefault
+        self.screenScanner.recognitionLanguages = self.language.ocrLanguages
         if loadDiskData {
             try? ScribeStorage.ensureDirectories()
             self.availableBuilds = ScribeStorage.loadAllBuilds()
@@ -195,6 +198,17 @@ final class GuideEngine: ObservableObject {
 
     func toggleOverlayVisibility() {
         isOverlayVisible.toggle()
+    }
+
+    func setLanguage(_ newLanguage: AppLanguage) {
+        language = newLanguage
+        progress.language = newLanguage
+        screenScanner.recognitionLanguages = newLanguage.ocrLanguages
+        store.state = progress
+    }
+
+    func t(_ key: L10nKey) -> String {
+        L10n.t(key, language)
     }
 
     // MARK: - Navigation

@@ -44,23 +44,35 @@ final class ItemInspector {
             .map { $0.trimmingCharacters(in: .whitespaces) }
             .filter { !$0.isEmpty }
 
-        guard let classLine = lines.first(where: { $0.hasPrefix("Item Class:") }) else {
+        let classPrefixes = [
+            "Item Class:", "Classe do Item:", "Clase de objeto:", "Gegenstandsklasse:",
+            "Classe d'objet:", "Класс предмета:", "아이템 종류:", "アイテムクラス:", "物品类别:", "ประเภทไอเทม:"
+        ]
+        let rarityPrefixes = [
+            "Rarity:", "Raridade:", "Rareza:", "Seltenheit:", "Rareté:",
+            "Редкость:", "희귀도:", "レア度:", "稀 有 度:", "稀有度:", "ความหายาก:"
+        ]
+
+        guard let (classLine, matchedClassPrefix) = lines.compactMap({ line -> (String, String)? in
+            guard let p = classPrefixes.first(where: { line.hasPrefix($0) }) else { return nil }
+            return (line, p)
+        }).first else {
             return nil
         }
 
         let rawClass = classLine
-            .replacingOccurrences(of: "Item Class:", with: "")
+            .replacingOccurrences(of: matchedClassPrefix, with: "")
             .trimmingCharacters(in: .whitespaces)
 
-        let rarity = lines
-            .first(where: { $0.hasPrefix("Rarity:") })
-            .map { $0.replacingOccurrences(of: "Rarity:", with: "").trimmingCharacters(in: .whitespaces) }
-            ?? "Normal"
+        let rarity = lines.compactMap({ line -> String? in
+            guard let p = rarityPrefixes.first(where: { line.hasPrefix($0) }) else { return nil }
+            return line.replacingOccurrences(of: p, with: "").trimmingCharacters(in: .whitespaces)
+        }).first ?? "Normal"
 
         let name = lines
             .first { line in
-                !line.hasPrefix("Item Class:") &&
-                !line.hasPrefix("Rarity:") &&
+                !classPrefixes.contains(where: { line.hasPrefix($0) }) &&
+                !rarityPrefixes.contains(where: { line.hasPrefix($0) }) &&
                 !line.hasPrefix("+") &&
                 !line.hasPrefix("Sockets:")
             }
@@ -79,16 +91,16 @@ final class ItemInspector {
     /// Maps plural PoE 2 item class names to their singular form used in build weights.
     static func normalizeItemClass(_ rawClass: String) -> String {
         let mapping: [String: String] = [
-            "Sceptres": "Sceptre",
-            "Helmets": "Helmet",
-            "Body Armours": "Body Armour",
-            "Boots": "Boots",
-            "Amulets": "Amulet",
-            "Rings": "Ring",
-            "Shields": "Shield",
-            "Foci": "Focus",
-            "Gloves": "Gloves",
-            "Belts": "Belt"
+            "Sceptres": "Sceptre", "Cetros": "Sceptre", "Szepter": "Sceptre", "Скипетры": "Sceptre", "셉터": "Sceptre", "セプター": "Sceptre", "短杖": "Sceptre",
+            "Helmets": "Helmet", "Capacetes": "Helmet", "Cascos": "Helmet", "Helme": "Helmet", "Casques": "Helmet", "Шлемы": "Helmet", "투구": "Helmet", "兜": "Helmet", "头部装备": "Helmet",
+            "Body Armours": "Body Armour", "Peitorais": "Body Armour", "Armaduras": "Body Armour", "Körperrüstungen": "Body Armour", "Armures": "Body Armour", "Нательная броня": "Body Armour", "갑옷": "Body Armour", "鎧": "Body Armour", "胸甲": "Body Armour",
+            "Boots": "Boots", "Botas": "Boots", "Stiefel": "Boots", "Bottes": "Boots", "Сапоги": "Boots", "장화": "Boots", "靴": "Boots", "鞋子": "Boots",
+            "Amulets": "Amulet", "Amuletos": "Amulet", "Amulette": "Amulet", "Amulettes": "Amulet", "Амулеты": "Amulet", "목걸이": "Amulet", "アミュレット": "Amulet", "项链": "Amulet",
+            "Rings": "Ring", "Anéis": "Ring", "Anillos": "Ring", "Ringe": "Ring", "Bagues": "Ring", "Кольца": "Ring", "반지": "Ring", "指輪": "Ring", "戒指": "Ring",
+            "Shields": "Shield", "Escudos": "Shield", "Schilde": "Shield", "Boucliers": "Shield", "Щиты": "Shield", "방패": "Shield", "盾": "Shield", "盾牌": "Shield",
+            "Foci": "Focus", "Focos": "Focus", "Fokusse": "Focus", "Focaliseurs": "Focus", "Фокусы": "Focus", "집중구": "Focus", "フォーカス": "Focus", "法器": "Focus",
+            "Gloves": "Gloves", "Luvas": "Gloves", "Guantes": "Gloves", "Handschuhe": "Gloves", "Gants": "Gloves", "Перчатки": "Gloves", "장갑": "Gloves", "手袋": "Gloves", "手套": "Gloves",
+            "Belts": "Belt", "Cintos": "Belt", "Cinturones": "Belt", "Gürtel": "Belt", "Ceintures": "Belt", "Пояса": "Belt", "허리띠": "Belt", "ベルト": "Belt", "腰带": "Belt"
         ]
         return mapping[rawClass] ?? rawClass
     }

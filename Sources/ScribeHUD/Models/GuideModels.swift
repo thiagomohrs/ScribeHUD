@@ -5,13 +5,15 @@ import Foundation
 enum GuideCategory: String, Codable, CaseIterable, Sendable {
     case campaign, bosses, atlas, craft, league
 
-    var displayName: String {
+    var displayName: String { displayName(in: .ptBR) }
+
+    func displayName(in lang: AppLanguage) -> String {
         switch self {
-        case .campaign: "Campanha"
-        case .bosses: "Bosses"
-        case .atlas: "Atlas"
-        case .craft: "Craft"
-        case .league: "Liga"
+        case .campaign: L10n.t(.catCampaign, lang)
+        case .bosses: L10n.t(.catBosses, lang)
+        case .atlas: L10n.t(.catAtlas, lang)
+        case .craft: L10n.t(.catCraft, lang)
+        case .league: L10n.t(.catLeague, lang)
         }
     }
 }
@@ -24,14 +26,16 @@ enum TriggerType: String, Codable, CaseIterable, Sendable {
     case leagueEvent = "league_event"
     case itemEval = "item_eval"
 
-    var displayName: String {
+    var displayName: String { displayName(in: .ptBR) }
+
+    func displayName(in lang: AppLanguage) -> String {
         switch self {
-        case .levelUp: "Level Up"
-        case .zoneEnter: "Entrar Zona"
-        case .bossEncounter: "Encontro Boss"
-        case .screenOCR: "OCR Tela"
-        case .leagueEvent: "Evento de Liga"
-        case .itemEval: "Avaliar Item"
+        case .levelUp: L10n.t(.trigLevelUp, lang)
+        case .zoneEnter: L10n.t(.trigZone, lang)
+        case .bossEncounter: L10n.t(.trigBoss, lang)
+        case .screenOCR: L10n.t(.trigOCR, lang)
+        case .leagueEvent: L10n.t(.trigLeague, lang)
+        case .itemEval: L10n.t(.trigItem, lang)
         }
     }
 }
@@ -391,6 +395,7 @@ struct ProgressState: Codable, Equatable, Sendable {
     var customLogPath: String?
     var activeBuildId: String?
     var enabledGuideIds: Set<String>
+    var language: AppLanguage?
 
     init(
         currentLevel: Int = 1,
@@ -400,7 +405,8 @@ struct ProgressState: Codable, Equatable, Sendable {
         completedTipKeys: Set<String> = [],
         customLogPath: String? = nil,
         activeBuildId: String? = nil,
-        enabledGuideIds: Set<String> = []
+        enabledGuideIds: Set<String> = [],
+        language: AppLanguage? = nil
     ) {
         self.currentLevel = currentLevel
         self.currentZone = currentZone
@@ -410,6 +416,7 @@ struct ProgressState: Codable, Equatable, Sendable {
         self.customLogPath = customLogPath
         self.activeBuildId = activeBuildId
         self.enabledGuideIds = enabledGuideIds
+        self.language = language
     }
 
     func tipKey(triggerId: String, tipIndex: Int) -> String {
