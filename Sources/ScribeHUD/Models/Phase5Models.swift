@@ -1,5 +1,21 @@
 import Foundation
 
+// MARK: - BossPrepProfile
+
+struct BossPrepProfile: Codable, Equatable, Sendable {
+    var damageTypes: [String]
+    var resistantTo: [String]
+    var weakTo: [String]
+    var recommendedSwaps: [String]
+
+    enum CodingKeys: String, CodingKey {
+        case damageTypes = "damage_types"
+        case resistantTo = "resistant_to"
+        case weakTo = "weak_to"
+        case recommendedSwaps = "recommended_swaps"
+    }
+}
+
 // MARK: - LayoutMarker
 
 struct LayoutMarker: Codable, Identifiable, Equatable, Sendable {

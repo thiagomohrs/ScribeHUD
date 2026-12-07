@@ -260,6 +260,10 @@ struct OverlayView: View {
                     .lineLimit(3)
             }
 
+            if let prep = card.bossPrep {
+                bossPrepBlock(prep)
+            }
+
             // High-Visibility Navigation Block
             if let nav = card.navigation {
                 navigationBlock(nav)
@@ -636,7 +640,9 @@ struct OverlayView: View {
                     .foregroundStyle(.white.opacity(0.8))
                     .lineLimit(2)
             }
-            if let firstTip = boss.generalTips.first {
+            if let prep = boss.bossPrep {
+                bossPrepBlock(prep)
+            } else if let firstTip = boss.generalTips.first {
                 Text("• \(firstTip)")
                     .font(.system(size: 9.5, weight: .medium))
                     .foregroundStyle(.yellow.opacity(0.95))
@@ -645,6 +651,40 @@ struct OverlayView: View {
         }
         .padding(10)
         .background(Color.orange.opacity(0.12))
+    }
+
+    private func bossPrepBlock(_ prep: BossPrepProfile) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 6) {
+                if !prep.damageTypes.isEmpty {
+                    Text("🛡️ \(prep.damageTypes.joined(separator: "/"))")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(.cyan)
+                        .padding(.horizontal, 5).padding(.vertical, 2)
+                        .background(Capsule().fill(Color.cyan.opacity(0.14)))
+                }
+                if !prep.resistantTo.isEmpty {
+                    Text("🚫 Res: \(prep.resistantTo.joined(separator: "/"))")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(.red)
+                        .padding(.horizontal, 5).padding(.vertical, 2)
+                        .background(Capsule().fill(Color.red.opacity(0.16)))
+                }
+                if !prep.weakTo.isEmpty {
+                    Text("⚡ Fraco: \(prep.weakTo.joined(separator: "/"))")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(.green)
+                        .padding(.horizontal, 5).padding(.vertical, 2)
+                        .background(Capsule().fill(Color.green.opacity(0.16)))
+                }
+            }
+            ForEach(Array(prep.recommendedSwaps.prefix(2).enumerated()), id: \.offset) { _, swap in
+                Text("🔄 \(swap)")
+                    .font(.system(size: 9.5, weight: .medium))
+                    .foregroundStyle(.yellow.opacity(0.95))
+                    .lineLimit(2)
+            }
+        }
     }
 
     private var vendorQuickCopyBar: some View {

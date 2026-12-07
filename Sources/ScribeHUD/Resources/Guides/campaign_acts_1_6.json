@@ -142,6 +142,15 @@
       "type": "boss_encounter",
       "condition": { "zone_contains": "Ogham Manor" },
       "pre_boss_zones": ["Ogham Farmlands", "Ogham Village"],
+      "boss_prep": {
+        "damage_types": ["Cold", "Physical"],
+        "resistant_to": ["Cold"],
+        "weak_to": ["Fire"],
+        "recommended_swaps": [
+          "Equipe anéis/runas de Cold Res (40–50%) + Thawing Charm",
+          "Prefira arma/gemas de Fogo ou Fire Exposure; evite depender só de dano de Gelo"
+        ]
+      },
       "title": "Chefe Final Ato 1 — Count Geonor (Ogham Manor)",
       "summary": "Prepare resistência a Frio e desvie na fase da névoa.",
       "context_tags": ["single_target", "coop_synergy"],
@@ -257,6 +266,15 @@
       "type": "boss_encounter",
       "condition": { "zone_contains": "Dreadnought Vanguard" },
       "pre_boss_zones": ["Spires of Deshar", "The Dreadnought"],
+      "boss_prep": {
+        "damage_types": ["Lightning", "Physical"],
+        "resistant_to": ["Lightning"],
+        "weak_to": ["Cold", "Fire"],
+        "recommended_swaps": [
+          "Equipe anéis/runas de Lightning Res (65–75%) + Grounding Charm",
+          "Troque skills/armas de Raio por Fogo/Frio ou adicione Penetration/Exposure"
+        ]
+      },
       "title": "Chefe Final Ato 2 — Jamanra, the Abomination",
       "summary": "Dano pesado de Raio/Físico; proteja-se atrás do escudo da Asala na tempestade.",
       "context_tags": ["single_target", "coop_synergy"],
@@ -289,6 +307,16 @@
       "id": "camp_azak_bog",
       "type": "zone_enter",
       "condition": { "zone_contains": "Azak Bog" },
+      "pre_boss_zones": ["Jungle Ruins", "Ziggurat Encampment"],
+      "boss_prep": {
+        "damage_types": ["Fire"],
+        "resistant_to": ["Fire"],
+        "weak_to": ["Cold", "Lightning"],
+        "recommended_swaps": [
+          "Equipe anéis de Fire Res + Dousing Charm antes de puxar a Bog Witch",
+          "Se sua build for de Fogo, leve Flammability + Fire Exposure ou troque para Frio/Raio"
+        ]
+      },
       "title": "Ato 3 — Azak Bog (Ignagduk / Bog Witch: +30 Espírito)",
       "summary": "Derrote a Bog Witch para ganhar +30 Espírito permanente.",
       "context_tags": ["single_target", "coop_synergy"],
@@ -347,6 +375,15 @@
       "type": "boss_encounter",
       "condition": { "zone_contains": "Black Chambers" },
       "pre_boss_zones": ["Utzaal", "Aggorat"],
+      "boss_prep": {
+        "damage_types": ["Fire", "Lightning", "Cold"],
+        "resistant_to": ["Fire", "Lightning"],
+        "weak_to": ["Chaos", "Cold"],
+        "recommended_swaps": [
+          "Feche 65–75% nas 3 Resistências Elementais antes de entrar na câmara",
+          "Aplique maldição/Exposure elemental ou troque para suporte/arma de Caos ou Frio na fase do Mech"
+        ]
+      },
       "title": "Chefe Final Ato 3 — Doryani, Royal Thaumaturge",
       "summary": "Fases de Fogo/Raio/Frio com lasers telegrafados e mech na fase 2.",
       "context_tags": ["single_target", "coop_synergy"],

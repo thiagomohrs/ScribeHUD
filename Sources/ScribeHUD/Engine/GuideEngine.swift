@@ -143,7 +143,8 @@ final class GuideEngine: ObservableObject {
             vendorRegex: vendorRegex,
             coopTip: coopTip,
             contextTags: tags,
-            navigation: trigger.navigation
+            navigation: trigger.navigation,
+            bossPrep: trigger.bossPrep
         )
     }
 

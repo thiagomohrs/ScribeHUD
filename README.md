@@ -97,7 +97,11 @@ O **ScribeHUD** respeita 100% dessas regras por arquitetura:
 - **Buscar Upgrade no Trade 2:** No menu **Buscar Upgrade no Trade 2**, escolha qualquer slot (Cetro, Capacete, Peitoral, Botas, Anel, etc.) para abrir o site oficial do Trade 2 já pré-filtrado pelo seu nível atual e atributos prioritários da Build.
 
 ### 4. Em Chefes, Bancadas e Pós-Morte
-- **Briefing Pré-Boss Automático (Antes de Começar a Luta):** Ao entrar na zona que antecede um chefe principal (ex.: *Ogham Village* antes de *Count Geonor*, *Spires of Deshar / The Dreadnought* antes de *Jamanra*, *Aggorat / Utzaal* antes de *Doryani*), o overlay exibe automaticamente o alerta **PRÓXIMO CHEFE — PREPARE-SE** com resistências recomendadas, resumo da mecânica e botão **Ver Guia** — dando tempo de ajustar anéis, runas e frascos antes de puxar o boss.
+- **Briefing Pré-Boss Automático (Troca de Itens/Armas Antes da Luta):** Ao entrar na zona que antecede um chefe (ex.: *Ogham Village* antes de *Count Geonor*, *Spires of Deshar / The Dreadnought* antes de *Jamanra*, *Jungle Ruins* antes da *Bog Witch*, *Aggorat / Utzaal* antes de *Doryani*), o overlay exibe automaticamente o bloco **PRÓXIMO CHEFE — PREPARE-SE** com:
+  - 🛡️ **Dano do Boss** (qual resistência equipar em anéis/runas/charms),
+  - 🚫 **Resistente a** (alerta se o chefe resiste ao seu elemento principal),
+  - ⚡ **Fraco contra** (fraquezas para trocar arma/skill/suporte ofensivo),
+  - 🔄 **Trocas sugeridas** (swaps rápidos de equipamento, arma, gema ou charm antes de puxar a luta) + botão **Ver Guia**.
 - **Modo Compacto em Bosses (`⌥M`):** Ao entrar em arenas de chefe, o overlay alterna automaticamente após 4 segundos para o **Modo Compacto** (mantendo apenas o essencial da mecânica do chefe). Pressione **`⌥M`** para alternar manualmente quando quiser.
 - **Análise Pós-Morte (`has been slain`):** Se o personagem morrer, o ScribeHUD exibe o card **Análise Pós-Morte** listando slots defasados/sem defesas com botão **Trade 2** de 1 clique. Abra a tela **Death Recap** do jogo e pressione **`⌥S`** para o OCR identificar o tipo de dano fatal (Fogo, Gelo, Raio, Físico, Caos ou DoT) e sugerir como mitigá-lo.
 - **OCR de Bancadas & Gemcutting (`⌥S`):** Com a *Forgemaster's Bench* ou *Gemcutting* aberta, pressione **`⌥S`** para receber as prioridades de craft e gemas da sua Build.

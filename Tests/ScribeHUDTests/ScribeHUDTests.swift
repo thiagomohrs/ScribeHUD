@@ -302,6 +302,10 @@ final class ScribeHUDTests: XCTestCase {
         engine.handleLogEvent(.zoneEntered(zoneName: "Ogham Village"))
         XCTAssertNotNil(engine.upcomingBossCard)
         XCTAssertEqual(engine.upcomingBossCard?.triggerId, "camp_boss_geonor")
+        let prep = try XCTUnwrap(engine.upcomingBossCard?.bossPrep)
+        XCTAssertTrue(prep.resistantTo.contains("Cold"))
+        XCTAssertTrue(prep.weakTo.contains("Fire"))
+        XCTAssertFalse(prep.recommendedSwaps.isEmpty)
 
         // Entering the actual boss arena clears the pre-boss banner and activates the boss card
         engine.handleLogEvent(.zoneEntered(zoneName: "Ogham Manor"))

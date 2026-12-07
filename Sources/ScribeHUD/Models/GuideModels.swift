@@ -277,6 +277,7 @@ struct GuideTrigger: Codable, Identifiable, Equatable, Sendable {
     var contextTags: [String]
     var navigation: NavigationHint?
     var preBossZones: [String]?
+    var bossPrep: BossPrepProfile?
 
     enum CodingKeys: String, CodingKey {
         case id, type, level, title, summary, tips, priority, navigation
@@ -288,6 +289,7 @@ struct GuideTrigger: Codable, Identifiable, Equatable, Sendable {
         case coopTip = "coop_tip"
         case contextTags = "context_tags"
         case preBossZones = "pre_boss_zones"
+        case bossPrep = "boss_prep"
         case condition
     }
 
@@ -307,7 +309,8 @@ struct GuideTrigger: Codable, Identifiable, Equatable, Sendable {
         coopTip: String? = nil,
         contextTags: [String] = [],
         navigation: NavigationHint? = nil,
-        preBossZones: [String]? = nil
+        preBossZones: [String]? = nil,
+        bossPrep: BossPrepProfile? = nil
     ) {
         self.id = id
         self.type = type
@@ -325,6 +328,7 @@ struct GuideTrigger: Codable, Identifiable, Equatable, Sendable {
         self.contextTags = contextTags
         self.navigation = navigation
         self.preBossZones = preBossZones
+        self.bossPrep = bossPrep
     }
 
     init(from decoder: Decoder) throws {
@@ -340,6 +344,7 @@ struct GuideTrigger: Codable, Identifiable, Equatable, Sendable {
         contextTags = try c.decodeIfPresent([String].self, forKey: .contextTags) ?? []
         navigation = try c.decodeIfPresent(NavigationHint.self, forKey: .navigation)
         preBossZones = try c.decodeIfPresent([String].self, forKey: .preBossZones)
+        bossPrep = try c.decodeIfPresent(BossPrepProfile.self, forKey: .bossPrep)
 
         level = try c.decodeIfPresent(Int.self, forKey: .level)
         zonePattern = try c.decodeIfPresent(String.self, forKey: .zonePattern)
@@ -372,6 +377,7 @@ struct GuideTrigger: Codable, Identifiable, Equatable, Sendable {
         try c.encode(contextTags, forKey: .contextTags)
         try c.encodeIfPresent(navigation, forKey: .navigation)
         try c.encodeIfPresent(preBossZones, forKey: .preBossZones)
+        try c.encodeIfPresent(bossPrep, forKey: .bossPrep)
     }
 }
 
@@ -434,6 +440,7 @@ struct ComposedOverlayCard: Equatable, Sendable {
     var coopTip: String?
     var contextTags: [String]
     var navigation: NavigationHint?
+    var bossPrep: BossPrepProfile?
 }
 
 struct ProgressState: Codable, Equatable, Sendable {
