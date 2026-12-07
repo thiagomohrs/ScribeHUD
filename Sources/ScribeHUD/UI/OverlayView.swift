@@ -150,7 +150,7 @@ struct OverlayView: View {
                     Text(item.itemClass)
                         .font(.system(size: 9))
                         .foregroundStyle(.white.opacity(0.5))
-                    Text("Score: \(item.score)")
+                    Text(String(format: "Score: %.1f", item.score))
                         .font(.system(size: 9, weight: .medium, design: .monospaced))
                         .foregroundStyle(.white.opacity(0.7))
                 }

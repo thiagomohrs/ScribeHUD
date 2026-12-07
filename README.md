@@ -6,6 +6,31 @@ O **ScribeHUD** é um aplicativo leve de barra de menus (`MenuBarExtra`, sem íc
 
 ---
 
+## 📸 Prévia da Interface
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/overlay-navigation.png" alt="Overlay com Navegação de Mapas e Recompensa Permanente" width="380" />
+      <br />
+      <sub><strong>Navegação de Mapas &amp; Recompensas Permanentes</strong> — Bloco de landmark (<code>+ESPÍRITO</code>), Dicas Gerais, Dica da sua Build e alerta Co-op.</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/overlay-item-eval.png" alt="Overlay com Avaliação de Item e Marco de Ascendência" width="380" />
+      <br />
+      <sub><strong>Avaliação de Item (<code>⌥I</code>) &amp; Ascendência</strong> — Banner temporário com score contra <code>build_weights</code> + marco de gemas e alerta do 2º Teste.</sub>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/screenshots/import-build-hub.png" alt="Hub Vincular / Importar Build" width="560" />
+  <br />
+  <sub><strong>Hub Vincular / Importar Build</strong> — Importação nativa de Path of Building 2 (Base64 + zlib + XML), URL Externa (Maxroll / Mobalytics) e Editor Rápido / JSON.</sub>
+</p>
+
+---
+
 ## ⚠️ Conformidade com os Termos de Serviço da GGG (Nov/2026)
 
 A Grinding Gear Games estabelece explicitamente:

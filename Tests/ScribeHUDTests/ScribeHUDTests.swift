@@ -1,4 +1,6 @@
 import XCTest
+import AppKit
+import SwiftUI
 import Compression
 @testable import ScribeHUD
 
@@ -122,5 +124,40 @@ final class ScribeHUDTests: XCTestCase {
         let count = compression_encode_buffer(&dst, dst.count, src, src.count, nil, COMPRESSION_ZLIB)
         XCTAssertGreaterThan(count, 0)
         return Data(dst[0..<count])
+    }
+
+    @MainActor
+    func testRenderDocumentationScreenshotsIfRequested() throws {
+        guard ProcessInfo.processInfo.environment["SCRIBEHUD_RENDER_SCREENSHOTS"] == "1" else { return }
+        _ = NSApplication.shared
+        let outDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("docs/screenshots", isDirectory: true)
+        try FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
+        try ScribeStorage.ensureDirectories()
+
+        let bg = LinearGradient(colors: [Color(red: 0.09, green: 0.08, blue: 0.12), Color(red: 0.03, green: 0.03, blue: 0.05)], startPoint: .topLeading, endPoint: .bottomTrailing)
+        let engine = GuideEngine(loadDiskData: true)
+        engine.progress.currentLevel = 12; engine.progress.currentZone = "Freythorn"; engine.isInteractive = true
+        if let idx = engine.allActiveEntries.firstIndex(where: { $0.trigger.id == "camp_freythorn" }) { engine.activeTriggerIndex = idx }
+        try renderSnapshot(OverlayView(engine: engine).padding(24).background(bg), size: CGSize(width: 440, height: 610), to: outDir.appendingPathComponent("overlay-navigation.png"))
+
+        engine.progress.currentLevel = 36; engine.progress.currentZone = "Ziggurat Encampment"
+        if let idx = engine.allActiveEntries.firstIndex(where: { $0.trigger.id == "camp_ascendancy_2" }) { engine.activeTriggerIndex = idx }
+        if let build = engine.activeBuild, let parsed = ItemInspector.parseClipboardText("Item Class: Sceptres\nRarity: Rare\nRapture Call\n--------\n+2 to Level of all Minion Skills\n+45 to Spirit\n+38% increased Minion Damage") {
+            engine.itemBanner = ItemInspector.evaluate(item: parsed, weights: build.buildWeights)
+        }
+        try renderSnapshot(OverlayView(engine: engine).padding(24).background(bg), size: CGSize(width: 440, height: 650), to: outDir.appendingPathComponent("overlay-item-eval.png"))
+        try renderSnapshot(ImportBuildView(engine: engine).background(Color(red: 0.11, green: 0.11, blue: 0.13)).preferredColorScheme(.dark).frame(width: 620, height: 540), size: CGSize(width: 620, height: 540), to: outDir.appendingPathComponent("import-build-hub.png"))
+    }
+
+    @MainActor
+    private func renderSnapshot<V: View>(_ view: V, size: CGSize, to url: URL) throws {
+        let hosting = NSHostingView(rootView: view.frame(width: size.width, height: size.height))
+        hosting.frame = NSRect(origin: .zero, size: size)
+        hosting.appearance = NSAppearance(named: .darkAqua)
+        hosting.layoutSubtreeIfNeeded()
+        let rep = try XCTUnwrap(hosting.bitmapImageRepForCachingDisplay(in: hosting.bounds))
+        hosting.cacheDisplay(in: hosting.bounds, to: rep)
+        let png = try XCTUnwrap(rep.representation(using: .png, properties: [:]))
+        try png.write(to: url)
     }
 }
