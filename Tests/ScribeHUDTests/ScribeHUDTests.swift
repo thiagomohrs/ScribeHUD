@@ -220,18 +220,33 @@ final class ScribeHUDTests: XCTestCase {
         try ScribeStorage.ensureDirectories()
 
         let bg = LinearGradient(colors: [Color(red: 0.09, green: 0.08, blue: 0.12), Color(red: 0.03, green: 0.03, blue: 0.05)], startPoint: .topLeading, endPoint: .bottomTrailing)
+        let darkWinBg = Color(red: 0.11, green: 0.11, blue: 0.13)
         let engine = GuideEngine(loadDiskData: true)
-        engine.progress.currentLevel = 12; engine.progress.currentZone = "Freythorn"; engine.isInteractive = true
-        if let idx = engine.allActiveEntries.firstIndex(where: { $0.trigger.id == "camp_freythorn" }) { engine.activeTriggerIndex = idx }
-        try renderSnapshot(OverlayView(engine: engine).padding(24).background(bg), size: CGSize(width: 440, height: 610), to: outDir.appendingPathComponent("overlay-navigation.png"))
 
-        engine.progress.currentLevel = 36; engine.progress.currentZone = "Ziggurat Encampment"
+        // 1. Overlay Navegação + Croqui da Área (⌥L)
+        engine.progress.currentLevel = 12; engine.progress.currentZone = "Freythorn"; engine.isInteractive = true; engine.showAreaLayout = true
+        if let idx = engine.allActiveEntries.firstIndex(where: { $0.trigger.id == "camp_freythorn" }) { engine.activeTriggerIndex = idx }
+        try renderSnapshot(OverlayView(engine: engine).padding(24).background(bg), size: CGSize(width: 440, height: 700), to: outDir.appendingPathComponent("overlay-navigation.png"))
+
+        // 2. Overlay Avaliação de Item (⌥I) + Ascendência
+        engine.showAreaLayout = false; engine.progress.currentLevel = 36; engine.progress.currentZone = "Ziggurat Encampment"
         if let idx = engine.allActiveEntries.firstIndex(where: { $0.trigger.id == "camp_ascendancy_2" }) { engine.activeTriggerIndex = idx }
         if let build = engine.activeBuild, let parsed = ItemInspector.parseClipboardText("Item Class: Sceptres\nRarity: Rare\nRapture Call\n--------\n+2 to Level of all Minion Skills\n+45 to Spirit\n+38% increased Minion Damage") {
             engine.itemBanner = ItemInspector.evaluate(item: parsed, weights: build.buildWeights)
         }
-        try renderSnapshot(OverlayView(engine: engine).padding(24).background(bg), size: CGSize(width: 440, height: 650), to: outDir.appendingPathComponent("overlay-item-eval.png"))
-        try renderSnapshot(ImportBuildView(engine: engine).background(Color(red: 0.11, green: 0.11, blue: 0.13)).preferredColorScheme(.dark).frame(width: 620, height: 540), size: CGSize(width: 620, height: 540), to: outDir.appendingPathComponent("import-build-hub.png"))
+        try renderSnapshot(OverlayView(engine: engine).padding(24).background(bg), size: CGSize(width: 440, height: 600), to: outDir.appendingPathComponent("overlay-item-eval.png"))
+
+        // 3. Overlay Waystone Risk Card (⌥I)
+        engine.itemBanner = nil; engine.progress.currentLevel = 78; engine.progress.currentZone = "Atlas Hideout"
+        let wsSample = "Item Class: Waystones\nRarity: Rare\nBlighted Reach\nWaystone (Tier 15)\n--------\nWaystone Tier: 15\nItem Rarity: +85%\nMonster Pack Size: +28%\nWaystone Drop Chance: +140%\n--------\nMonsters Reflect 18% of Elemental Damage\nPlayers have 60% less Recovery Rate of Life\n42% increased Item Rarity\n20% increased Monster Pack Size\n--------\nCorrupted"
+        engine.waystoneBanner = WaystoneInspector.evaluateWaystone(text: wsSample, rules: engine.activeBuild?.waystoneRules ?? .defaultRules)
+        try renderSnapshot(OverlayView(engine: engine).padding(24).background(bg), size: CGSize(width: 440, height: 640), to: outDir.appendingPathComponent("overlay-waystone.png"))
+
+        // 4. Janelas Auxiliares (Importar Build, Recompensas Permanentes, Calculadora de Unções)
+        try renderSnapshot(ImportBuildView(engine: engine).background(darkWinBg).preferredColorScheme(.dark).frame(width: 620, height: 540), size: CGSize(width: 620, height: 540), to: outDir.appendingPathComponent("import-build-hub.png"))
+        engine.progress.currentLevel = 28; engine.completedRewardIds = ["rew_act1_beira_cold", "rew_act1_crowbell_passives"]
+        try renderSnapshot(PermanentRewardsView(engine: engine).padding(8).background(darkWinBg).preferredColorScheme(.dark).frame(width: 600, height: 520), size: CGSize(width: 600, height: 520), to: outDir.appendingPathComponent("permanent-rewards.png"))
+        try renderSnapshot(AnointView(engine: engine).padding(8).background(darkWinBg).preferredColorScheme(.dark).frame(width: 580, height: 500), size: CGSize(width: 580, height: 500), to: outDir.appendingPathComponent("anoint-calculator.png"))
     }
 
     @MainActor

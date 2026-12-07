@@ -17,21 +17,25 @@ struct WaystoneCardView: View {
     }
 
     private var header: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 5) {
             Image(systemName: "map.fill")
                 .foregroundStyle(.orange)
-            Text(result.name).font(.headline)
-            tierPill
-            rarityPill
+            Text(result.name)
+                .font(.subheadline.bold())
+                .lineLimit(1)
+                .truncationMode(.tail)
+            tierPill.fixedSize()
             if result.isCorrupted {
                 Text("Corrupted")
                     .font(.caption2.bold())
-                    .padding(.horizontal, 6).padding(.vertical, 2)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .padding(.horizontal, 5).padding(.vertical, 2)
                     .background(.red.opacity(0.2), in: Capsule())
                     .foregroundStyle(.red)
             }
-            Spacer()
-            riskBadge
+            Spacer(minLength: 2)
+            riskBadge.fixedSize()
             if isInteractive {
                 Button(action: onDismiss) {
                     Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)

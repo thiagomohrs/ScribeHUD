@@ -167,43 +167,32 @@ struct MenuBarContent: View {
 
         Divider()
 
-        // Overlay & Manual ToS-Compliant Actions
-        Button(engine.isOverlayVisible ? engine.t(.menuHideOverlay) : engine.t(.menuShowOverlay)) {
-            engine.toggleOverlayVisibility()
-        }
-        Button(engine.isInteractive ? engine.t(.menuLockClickThrough) : engine.t(.menuInteractive)) {
-            engine.toggleInteractiveMode()
-        }
-        Button(engine.isCompactMode ? "Expandir Overlay (⌥M)" : "Modo Compacto (⌥M)") {
-            engine.toggleCompactMode()
-        }
-        Button(engine.showAreaLayout ? "Ocultar Croqui da Área (⌥L)" : "Mostrar Croqui da Área (⌥L)") {
-            engine.toggleAreaLayout()
-        }
+        // Quick Endgame & Campaign Tools
         Button("Recompensas Permanentes...") { appDelegate.openPermanentRewardsWindow() }
         Button("Calculadora de Unções (Anoints)...") { appDelegate.openAnointCalculatorWindow() }
-        Button(engine.alwaysShowOverlay ? "☑ Sempre Visível (Ignorar Foco)" : "☐ Sempre Visível (Ignorar Foco)") {
-            engine.toggleAlwaysShowOverlay()
-        }
-        Button(engine.t(.menuInspectItem)) {
-            engine.inspectClipboardItem()
-        }
-        Button(engine.t(.menuScanScreen)) {
-            engine.triggerManualScreenScan()
-        }
-        Button("Copiar Regex Loja (⌥R)") {
-            engine.copyVendorRegex()
-        }
-
-        // Trade 2 Submenu
-        Menu("Buscar Upgrade no Trade 2 →") {
+        Button("Copiar Regex Loja (⌥R)") { engine.copyVendorRegex() }
+        Menu("Buscar Upgrade no Trade 2") {
             ForEach(TradeLinkGenerator.supportedSlots, id: \.slot) { entry in
                 Button("\(entry.label) (até Lv. \(engine.progress.currentLevel))") { engine.openTradeSearch(for: entry.slot) }
             }
         }
 
-        // Character Profile Submenu
-        Menu("Personagem Ativo: \(engine.activeCharacterName)") {
+        Divider()
+
+        // Overlay & Manual Hotkeys
+        Menu("Overlay & Atalhos") {
+            Button(engine.isOverlayVisible ? engine.t(.menuHideOverlay) : engine.t(.menuShowOverlay)) { engine.toggleOverlayVisibility() }
+            Button(engine.isInteractive ? engine.t(.menuLockClickThrough) : engine.t(.menuInteractive)) { engine.toggleInteractiveMode() }
+            Button(engine.isCompactMode ? "Expandir Overlay (⌥M)" : "Modo Compacto (⌥M)") { engine.toggleCompactMode() }
+            Button(engine.showAreaLayout ? "Ocultar Croqui da Área (⌥L)" : "Mostrar Croqui da Área (⌥L)") { engine.toggleAreaLayout() }
+            Button(engine.alwaysShowOverlay ? "☑ Sempre Visível (Ignorar Foco)" : "☐ Sempre Visível (Ignorar Foco)") { engine.toggleAlwaysShowOverlay() }
+            Divider()
+            Button(engine.t(.menuInspectItem)) { engine.inspectClipboardItem() }
+            Button(engine.t(.menuScanScreen)) { engine.triggerManualScreenScan() }
+        }
+
+        // Character & Splits
+        Menu("Personagem: \(engine.activeCharacterName)") {
             ForEach(engine.characters) { char in
                 Button { engine.switchCharacter(named: char.name) } label: {
                     if char.name == engine.activeCharacterName {
@@ -213,31 +202,28 @@ struct MenuBarContent: View {
             }
         }
 
-        // Split Timer & Export Submenus
-        Menu("Cronômetro & Splits →") {
+        Menu("Cronômetro & Splits") {
             Button(engine.splitTimer.isRunning ? "Pausar Cronômetro" : "Retomar Cronômetro") { engine.splitTimer.toggle() }
             Button("Resetar Splits") { engine.splitTimer.reset(); engine.saveActiveCharacterProfile() }
             Divider()
             Button("Histórico de Splits...") { appDelegate.openSplitHistoryWindow() }
         }
 
-        Menu("Exportar Resumo da Build & Progresso →") {
+        // Settings & Files
+        Menu("Configurações & Arquivos") {
+            Button("Assistente de Configuração...") { appDelegate.openOnboardingWindow() }
+            Divider()
+            Button(engine.t(.menuOpenBuilds)) { engine.openBuildsFolder() }
+            Button(engine.t(.menuOpenGuides)) { engine.openGuidesFolder() }
+            Button(engine.t(.menuReloadLibrary)) { engine.reloadLibrary() }
+            Button(engine.t(.menuSelectClient)) { engine.selectCustomLogFile() }
+            Divider()
             Button("Copiar Resumo em Markdown") { engine.copyProgressMarkdown() }
             Button("Exportar Pacote Completo (.json)...") { engine.exportProgressJSON() }
+            Divider()
+            Button("Verificar Atualizações...") { Task { await engine.checkForUpdates(silent: false) } }
+            Button(engine.t(.menuResetProgress)) { engine.resetProgress() }
         }
-
-        Divider()
-
-        // File & Library Actions
-        Button("Assistente de Configuração...") { appDelegate.openOnboardingWindow() }
-        Button(engine.t(.menuOpenBuilds)) { engine.openBuildsFolder() }
-        Button(engine.t(.menuOpenGuides)) { engine.openGuidesFolder() }
-        Button(engine.t(.menuReloadLibrary)) { engine.reloadLibrary() }
-        Button(engine.t(.menuSelectClient)) { engine.selectCustomLogFile() }
-        Button("Verificar Atualizações...") {
-            Task { await engine.checkForUpdates(silent: false) }
-        }
-        Button(engine.t(.menuResetProgress)) { engine.resetProgress() }
 
         Divider()
 

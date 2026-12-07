@@ -23,7 +23,8 @@ struct AnointView: View {
 
             if selectedTab == 0 { buildTab } else { emotionTab }
         }
-        .background(Color(nsColor: .windowBackgroundColor))
+        .background(Color(red: 0.11, green: 0.11, blue: 0.13))
+        .preferredColorScheme(.dark)
         .frame(minWidth: 480, minHeight: 400)
     }
 
@@ -46,28 +47,35 @@ struct AnointView: View {
                 onlyBuildRelevant: onlyBuildRelevant
             )
 
-            List(results) { recipe in
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(recipe.notable)
-                        .font(.headline)
-                    HStack(spacing: 6) {
-                        ForEach(Array(recipe.emotions.enumerated()), id: \.offset) { _, emotionName in
-                            let color = DistilledEmotion(rawValue: emotionName).map(emotionColor) ?? .gray
-                            Text(emotionName)
-                                .font(.caption2.bold())
-                                .padding(.horizontal, 6).padding(.vertical, 2)
-                                .background(color.opacity(0.25))
-                                .foregroundColor(color)
-                                .clipShape(Capsule())
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 8) {
+                    ForEach(results) { recipe in
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(recipe.notable)
+                                .font(.subheadline.bold())
+                            HStack(spacing: 6) {
+                                ForEach(Array(recipe.emotions.enumerated()), id: \.offset) { _, emotionName in
+                                    let color = DistilledEmotion(rawValue: emotionName).map(emotionColor) ?? .gray
+                                    Text(emotionName)
+                                        .font(.caption2.bold())
+                                        .padding(.horizontal, 6).padding(.vertical, 2)
+                                        .background(color.opacity(0.25))
+                                        .foregroundColor(color)
+                                        .clipShape(Capsule())
+                                }
+                            }
+                            Text(recipe.effect)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(10)
+                        .background(RoundedRectangle(cornerRadius: 8).fill(Color.white.opacity(0.05)))
                     }
-                    Text(recipe.effect)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
                 }
-                .padding(.vertical, 2)
+                .padding(.horizontal)
+                .padding(.bottom, 12)
             }
-            .listStyle(.inset)
         }
     }
 

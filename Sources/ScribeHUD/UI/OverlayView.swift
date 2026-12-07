@@ -18,9 +18,7 @@ struct OverlayView: View {
                 compactBossView
             } else {
                 headerBar
-                splitStatusStrip
-                Divider().overlay(Color.white.opacity(0.08))
-                buildStrip
+                contextStrip
                 if let death = engine.deathReport {
                     Divider().overlay(Color.white.opacity(0.08))
                     deathAnalysisCard(death)
@@ -41,7 +39,7 @@ struct OverlayView: View {
                     Divider().overlay(Color.white.opacity(0.08))
                     activeCard(card)
                 }
-                if engine.isVendorOpenDetected || (engine.activeCard?.contextTags.contains("town_vendor") == true) {
+                if engine.isVendorOpenDetected || (engine.activeCard?.contextTags.contains("town_vendor") == true) || (engine.activeCard?.vendorRegex != nil) {
                     vendorQuickCopyBar
                 }
                 if engine.isInteractive {
@@ -60,19 +58,22 @@ struct OverlayView: View {
     // MARK: - Header
 
     private var headerBar: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "scroll.fill")
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.85))
-            Text("ScribeHUD")
-                .font(.system(size: 13, weight: .bold, design: .rounded))
-                .foregroundStyle(.white)
-
-            Spacer()
-
+        HStack(spacing: 6) {
             levelPill
-            zoneLabel
+            Text(engine.progress.currentZone)
+                .font(.system(size: 12, weight: .bold))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .truncationMode(.tail)
+
+            Spacer(minLength: 4)
+
+            Text("\(engine.splitTimer.currentAct) · \(SplitTimerManager.formatDuration(engine.splitTimer.currentActElapsed))")
+                .font(.system(size: 9.5, weight: .medium, design: .monospaced))
+                .foregroundStyle(.white.opacity(0.55))
+
             modeBadge
+
             if engine.isInteractive {
                 Button { engine.toggleAreaLayout() } label: {
                     Image(systemName: engine.showAreaLayout ? "map.fill" : "map")
@@ -91,8 +92,9 @@ struct OverlayView: View {
                 .help("Modo Compacto (⌥M)")
             }
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
+        .padding(.horizontal, 12)
+        .padding(.top, 10)
+        .padding(.bottom, 6)
     }
 
     private var levelPill: some View {
@@ -122,45 +124,43 @@ struct OverlayView: View {
                 .font(.system(size: 9, weight: .semibold))
         }
         .foregroundStyle(isInteractive ? .orange : .gray)
+        .lineLimit(1)
+        .fixedSize(horizontal: true, vertical: false)
         .padding(.horizontal, 7)
         .padding(.vertical, 2)
         .background(Capsule().fill(isInteractive ? Color.orange.opacity(0.2) : Color.gray.opacity(0.15)))
     }
 
-    // MARK: - Build Strip
+    // MARK: - Context Strip (Build + Guides count)
 
-    private var buildStrip: some View {
-        HStack(spacing: 8) {
-            HStack(spacing: 5) {
-                Image(systemName: "hammer.fill")
-                    .font(.system(size: 10))
-                    .foregroundStyle(.green.opacity(0.8))
-                Text(engine.activeBuild?.title ?? engine.t(.noBuild))
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.9))
-                    .lineLimit(1)
-            }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .background(RoundedRectangle(cornerRadius: 6).fill(Color.green.opacity(0.12)))
+    private var contextStrip: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "hammer.fill")
+                .font(.system(size: 9))
+                .foregroundStyle(.green.opacity(0.85))
+            Text(engine.activeBuild?.title ?? engine.t(.noBuild))
+                .font(.system(size: 10.5, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.85))
+                .lineLimit(1)
 
             if let url = engine.activeBuild?.source?.externalURL,
                let validURL = URL(string: url),
                engine.isInteractive {
-                Button(engine.t(.openGuide)) {
-                    NSWorkspace.shared.open(validURL)
-                }
-                .font(.system(size: 9, weight: .medium))
-                .buttonStyle(.plain)
-                .foregroundStyle(.cyan)
+                Button("↗") { NSWorkspace.shared.open(validURL) }
+                    .font(.system(size: 9, weight: .bold))
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.cyan)
+                    .help(engine.t(.openGuide))
             }
 
             Spacer()
 
-            guideChips
+            Text("\(engine.enabledGuides.count) \(engine.enabledGuides.count == 1 ? "guia" : "guias")")
+                .font(.system(size: 9, weight: .medium))
+                .foregroundStyle(.white.opacity(0.45))
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 8)
+        .padding(.horizontal, 12)
+        .padding(.bottom, 8)
     }
 
     private var guideChips: some View {
@@ -243,14 +243,7 @@ struct OverlayView: View {
     // MARK: - Active Card
 
     private func activeCard(_ card: ComposedOverlayCard) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            // Badges + Title
-            HStack(spacing: 6) {
-                categoryBadge(card.sourceCategory?.displayName(in: engine.language) ?? engine.t(.catCampaign))
-                triggerTypeBadge(card.triggerType.displayName(in: engine.language))
-                Spacer()
-            }
-
+        VStack(alignment: .leading, spacing: 8) {
             Text(card.title)
                 .font(.system(size: 13, weight: .bold))
                 .foregroundStyle(.white)
@@ -279,11 +272,6 @@ struct OverlayView: View {
             // Build Override
             if !card.buildOverrideTips.isEmpty || card.gemMilestone != nil {
                 buildOverrideSection(card)
-            }
-
-            // Vendor Regex
-            if let regex = card.vendorRegex, !regex.isEmpty {
-                vendorRegexRow(regex)
             }
 
             // Coop Tip
@@ -615,14 +603,23 @@ struct OverlayView: View {
     }
 
     private var vendorQuickCopyBar: some View {
-        HStack {
+        let info = engine.activeBuild?.resolvedVendorRegexInfo(forLevel: engine.progress.currentLevel)
+        let preview = info?.regex ?? engine.activeCard?.vendorRegex ?? ""
+        return HStack(spacing: 8) {
             Button { engine.copyVendorRegex() } label: {
-                Label("Copiar Regex Loja (⌥R)", systemImage: "doc.on.clipboard")
-                    .font(.system(size: 10, weight: .semibold)).foregroundStyle(.orange)
+                Label("Regex Loja (⌥R)", systemImage: "doc.on.clipboard")
+                    .font(.system(size: 10, weight: .bold)).foregroundStyle(.orange)
             }.buttonStyle(.plain)
+            if !preview.isEmpty {
+                Text(preview)
+                    .font(.system(size: 9, design: .monospaced))
+                    .foregroundStyle(.white.opacity(0.55))
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+            }
             Spacer()
         }
-        .padding(.horizontal, 14).padding(.vertical, 6)
+        .padding(.horizontal, 12).padding(.vertical, 6)
         .background(Color.orange.opacity(0.08))
     }
 
