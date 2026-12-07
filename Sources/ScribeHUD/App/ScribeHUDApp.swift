@@ -21,12 +21,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let engine = GuideEngine()
     private var overlayController: OverlayWindowController?
     private var importWindow: NSWindow?
+    private var onboardingWindow: NSWindow?
+    private var splitHistoryWindow: NSWindow?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
         overlayController = OverlayWindowController(engine: engine)
         engine.startServices()
         overlayController?.showWindow(nil)
+        if !engine.hasCompletedOnboarding { openOnboardingWindow() }
+    }
+
+    func openOnboardingWindow() {
+        if let w = onboardingWindow { NSApp.activate(ignoringOtherApps: true); w.makeKeyAndOrderFront(nil); return }
+        let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 540, height: 430), styleMask: [.titled, .closable], backing: .buffered, defer: false)
+        w.title = "Assistente de Configuração — ScribeHUD"
+        w.contentView = NSHostingView(rootView: OnboardingView(engine: engine, onComplete: { [weak self] in self?.onboardingWindow?.close() }))
+        w.center(); w.isReleasedWhenClosed = false; onboardingWindow = w
+        NSApp.activate(ignoringOtherApps: true); w.makeKeyAndOrderFront(nil)
+    }
+
+    func openSplitHistoryWindow() {
+        if let w = splitHistoryWindow { NSApp.activate(ignoringOtherApps: true); w.makeKeyAndOrderFront(nil); return }
+        let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 460, height: 360), styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
+        w.title = "Histórico de Splits — ScribeHUD"
+        w.contentView = NSHostingView(rootView: SplitHistoryView(engine: engine))
+        w.center(); w.isReleasedWhenClosed = false; splitHistoryWindow = w
+        NSApp.activate(ignoringOtherApps: true); w.makeKeyAndOrderFront(nil)
     }
 
     func openImportBuildWindow() {
@@ -152,15 +173,38 @@ struct MenuBarContent: View {
         // Trade 2 Submenu
         Menu("Buscar Upgrade no Trade 2 →") {
             ForEach(TradeLinkGenerator.supportedSlots, id: \.slot) { entry in
-                Button("\(entry.label) (até Lv. \(engine.progress.currentLevel))") {
-                    engine.openTradeSearch(for: entry.slot)
+                Button("\(entry.label) (até Lv. \(engine.progress.currentLevel))") { engine.openTradeSearch(for: entry.slot) }
+            }
+        }
+
+        // Character Profile Submenu
+        Menu("Personagem Ativo: \(engine.activeCharacterName)") {
+            ForEach(engine.characters) { char in
+                Button { engine.switchCharacter(named: char.name) } label: {
+                    if char.name == engine.activeCharacterName {
+                        Label("\(char.name) (Lv. \(char.currentLevel))", systemImage: "checkmark")
+                    } else { Text("\(char.name) (Lv. \(char.currentLevel))") }
                 }
             }
+        }
+
+        // Split Timer & Export Submenus
+        Menu("Cronômetro & Splits →") {
+            Button(engine.splitTimer.isRunning ? "Pausar Cronômetro" : "Retomar Cronômetro") { engine.splitTimer.toggle() }
+            Button("Resetar Splits") { engine.splitTimer.reset(); engine.saveActiveCharacterProfile() }
+            Divider()
+            Button("Histórico de Splits...") { appDelegate.openSplitHistoryWindow() }
+        }
+
+        Menu("Exportar Resumo da Build & Progresso →") {
+            Button("Copiar Resumo em Markdown") { engine.copyProgressMarkdown() }
+            Button("Exportar Pacote Completo (.json)...") { engine.exportProgressJSON() }
         }
 
         Divider()
 
         // File & Library Actions
+        Button("Assistente de Configuração...") { appDelegate.openOnboardingWindow() }
         Button(engine.t(.menuOpenBuilds)) { engine.openBuildsFolder() }
         Button(engine.t(.menuOpenGuides)) { engine.openGuidesFolder() }
         Button(engine.t(.menuReloadLibrary)) { engine.reloadLibrary() }

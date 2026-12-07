@@ -163,6 +163,44 @@ final class ScribeHUDTests: XCTestCase {
         XCTAssertFalse(UpdateChecker.isNewerVersion("v1.0.0", than: "1.0.0"))
     }
 
+    @MainActor
+    func testPhase4DynamicRegexCharactersSplitsAndExport() throws {
+        // 1. Dynamic vendor regex by level
+        let build = try XCTUnwrap(ScribeStorage.loadAllBuilds().first { $0.buildId == "infernalist_army_1_0" })
+        XCTAssertEqual(build.resolvedVendorRegex(forLevel: 10), "movement|minion|spirit|sceptre")
+        XCTAssertEqual(build.resolvedVendorRegex(forLevel: 24), "movement|\\+1.*minion|spirit|life")
+        XCTAssertEqual(build.resolvedVendorRegex(forLevel: 44), "movement|\\+2.*minion|spirit|resistance")
+        XCTAssertEqual(build.resolvedVendorRegex(forLevel: 70), "movement|\\+[34].*minion|spirit|energy shield")
+
+        // 2. Split timer Act transition
+        let timer = SplitTimerManager()
+        timer.recordZoneActivity(zoneName: "Clearfell")
+        XCTAssertEqual(timer.currentAct, 1)
+        timer.currentActElapsed = 1200
+        timer.recordZoneActivity(zoneName: "Ardura Caravan")
+        XCTAssertEqual(timer.currentAct, 2)
+        XCTAssertEqual(timer.actDurations[1], 1200)
+
+        // 3. Multi-character automatic switching
+        let engine = GuideEngine(loadDiskData: false)
+        engine.handleLogEvent(.levelUp(level: 18, characterName: "WitchAlpha"))
+        XCTAssertEqual(engine.activeCharacterName, "WitchAlpha")
+        XCTAssertEqual(engine.progress.currentLevel, 18)
+        engine.handleLogEvent(.levelUp(level: 5, characterName: "RangerBeta"))
+        XCTAssertEqual(engine.activeCharacterName, "RangerBeta")
+        XCTAssertEqual(engine.progress.currentLevel, 5)
+        engine.switchCharacter(named: "WitchAlpha")
+        XCTAssertEqual(engine.progress.currentLevel, 18)
+
+        // 4. Markdown & JSON export
+        let snap = engine.currentCharacterSnapshot()
+        let md = ProgressExporter.generateMarkdown(character: snap, build: build, weakSlots: [])
+        XCTAssertTrue(md.contains("WitchAlpha"))
+        XCTAssertTrue(md.contains(build.title))
+        let jsonData = try ProgressExporter.encodeJSONBundle(character: snap, build: build)
+        XCTAssertFalse(jsonData.isEmpty)
+    }
+
     // MARK: - Helpers
 
     private func zlibCompress(_ string: String) -> Data {

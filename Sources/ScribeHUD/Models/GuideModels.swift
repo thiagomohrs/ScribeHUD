@@ -69,6 +69,18 @@ struct GemProgressionStep: Codable, Identifiable, Equatable, Sendable {
     }
 }
 
+struct LevelRegexRule: Codable, Equatable, Sendable {
+    var minLevel: Int
+    var maxLevel: Int
+    var regex: String
+
+    enum CodingKeys: String, CodingKey {
+        case minLevel = "min_level"
+        case maxLevel = "max_level"
+        case regex
+    }
+}
+
 struct BuildProfile: Codable, Identifiable, Equatable, Sendable {
     var schemaType: String
     var buildId: String
@@ -79,6 +91,7 @@ struct BuildProfile: Codable, Identifiable, Equatable, Sendable {
     var characterClass: String
     var ascendancy: String?
     var vendorRegex: String?
+    var dynamicVendorRegex: [LevelRegexRule]?
     var buildWeights: [String: [String: Double]]
     var gemProgression: [GemProgressionStep]
     var situationalOverrides: [String: [String]]
@@ -94,6 +107,7 @@ struct BuildProfile: Codable, Identifiable, Equatable, Sendable {
         case characterClass = "class"
         case ascendancy
         case vendorRegex = "vendor_regex"
+        case dynamicVendorRegex = "dynamic_vendor_regex"
         case buildWeights = "build_weights"
         case gemProgression = "gem_progression"
         case situationalOverrides = "situational_overrides"
@@ -109,6 +123,7 @@ struct BuildProfile: Codable, Identifiable, Equatable, Sendable {
         characterClass: String,
         ascendancy: String? = nil,
         vendorRegex: String? = nil,
+        dynamicVendorRegex: [LevelRegexRule]? = nil,
         buildWeights: [String: [String: Double]] = [:],
         gemProgression: [GemProgressionStep] = [],
         situationalOverrides: [String: [String]] = [:]
@@ -122,6 +137,7 @@ struct BuildProfile: Codable, Identifiable, Equatable, Sendable {
         self.characterClass = characterClass
         self.ascendancy = ascendancy
         self.vendorRegex = vendorRegex
+        self.dynamicVendorRegex = dynamicVendorRegex
         self.buildWeights = buildWeights
         self.gemProgression = gemProgression
         self.situationalOverrides = situationalOverrides
@@ -138,6 +154,7 @@ struct BuildProfile: Codable, Identifiable, Equatable, Sendable {
         characterClass = try c.decode(String.self, forKey: .characterClass)
         ascendancy = try c.decodeIfPresent(String.self, forKey: .ascendancy)
         vendorRegex = try c.decodeIfPresent(String.self, forKey: .vendorRegex)
+        dynamicVendorRegex = try c.decodeIfPresent([LevelRegexRule].self, forKey: .dynamicVendorRegex)
         gemProgression = try c.decodeIfPresent([GemProgressionStep].self, forKey: .gemProgression) ?? []
         situationalOverrides = try c.decodeIfPresent([String: [String]].self, forKey: .situationalOverrides) ?? [:]
 
@@ -187,6 +204,24 @@ struct BuildProfile: Codable, Identifiable, Equatable, Sendable {
             result[slot] = weighted
         }
         return result
+    }
+    func resolvedVendorRegex(forLevel level: Int) -> String? {
+        if let rules = dynamicVendorRegex,
+           let match = rules.first(where: { level >= $0.minLevel && level <= $0.maxLevel }) {
+            return match.regex
+        }
+        return vendorRegex
+    }
+
+    func resolvedVendorRegexInfo(forLevel level: Int) -> (regex: String, rangeLabel: String?)? {
+        if let rules = dynamicVendorRegex,
+           let match = rules.first(where: { level >= $0.minLevel && level <= $0.maxLevel }) {
+            return (match.regex, "Lv. \(match.minLevel)–\(match.maxLevel)")
+        }
+        if let fallback = vendorRegex, !fallback.isEmpty {
+            return (fallback, nil)
+        }
+        return nil
     }
 }
 

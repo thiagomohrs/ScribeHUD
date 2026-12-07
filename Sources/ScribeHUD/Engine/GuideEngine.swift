@@ -29,6 +29,11 @@ final class GuideEngine: ObservableObject {
     @Published var toastMessage: String? = nil
     @Published var tradeLeague: String = TradeLinkGenerator.defaultLeague
     @Published var availableUpdate: UpdateInfo? = nil
+    @Published var characters: [CharacterProfile] = []
+    @Published var activeCharacterName: String = "Personagem Padrão"
+    @Published var hasCompletedOnboarding: Bool = false
+
+    let splitTimer = SplitTimerManager()
 
     // MARK: - Private Services
 
@@ -37,6 +42,8 @@ final class GuideEngine: ObservableObject {
     private let screenScanner = ScreenScanner()
     private let gearTracker = EquippedGearTracker()
     private let directoryWatcher = DirectoryWatcher(debounceInterval: 0.3)
+    private let characterStore = CharacterProfileStore()
+    private let onboardingKey = "ScribeHUD.HasCompletedOnboarding.v1"
     private let store: GuideProgressStore
     private var bannerDismissTask: Task<Void, Never>?
     private var deathDismissTask: Task<Void, Never>?
@@ -140,8 +147,17 @@ final class GuideEngine: ObservableObject {
         self.language = store.state.language ?? .systemDefault
         self.alwaysShowOverlay = store.state.alwaysShowOverlay ?? false
         self.tradeLeague = store.state.tradeLeague ?? TradeLinkGenerator.defaultLeague
+        self.hasCompletedOnboarding = UserDefaults.standard.bool(forKey: onboardingKey)
         self.screenScanner.recognitionLanguages = self.language.ocrLanguages
+        self.splitTimer.objectWillChange
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &cancellables)
         if loadDiskData {
+            self.characters = Array(characterStore.loadAll().values).sorted { $0.lastSeenAt > $1.lastSeenAt }
+            if let firstChar = self.characters.first {
+                self.activeCharacterName = firstChar.name
+                self.splitTimer.load(from: firstChar.splitTimes)
+            }
             try? ScribeStorage.ensureDirectories()
             self.availableBuilds = ScribeStorage.loadAllBuilds()
             self.availableGuides = ScribeStorage.loadAllGuides()
@@ -249,13 +265,19 @@ final class GuideEngine: ObservableObject {
     }
 
     func copyVendorRegex() {
-        guard let regex = activeBuild?.vendorRegex ?? activeCard?.vendorRegex, !regex.isEmpty else {
+        let info = activeBuild?.resolvedVendorRegexInfo(forLevel: progress.currentLevel)
+        let regex = info?.regex ?? activeCard?.vendorRegex
+        guard let regex, !regex.isEmpty else {
             showToast("Nenhuma vendor_regex definida na Build ativa")
             return
         }
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(regex, forType: .string)
-        showToast("Regex copiada! Cole na loja (Cmd + V)")
+        if let range = info?.rangeLabel {
+            showToast("Regex (\(range)) copiada! Cole na loja (Cmd + V)")
+        } else {
+            showToast("Regex copiada! Cole na loja (Cmd + V)")
+        }
     }
 
     func openTradeSearch(for slot: String) {
@@ -378,9 +400,13 @@ final class GuideEngine: ObservableObject {
     func handleLogEvent(_ event: LogEvent) {
         let entries = allActiveEntries
         switch event {
-        case .levelUp(let level, _):
+        case .levelUp(let level, let charName):
+            if let charName, !charName.isEmpty, charName != activeCharacterName {
+                switchCharacter(named: charName)
+            }
             progress.currentLevel = level
             store.state = progress
+            saveActiveCharacterProfile()
             if let matchIdx = entries.enumerated()
                 .filter({ $0.element.trigger.type == .levelUp && ($0.element.trigger.level ?? Int.max) <= level })
                 .max(by: { ($0.element.trigger.level ?? 0) < ($1.element.trigger.level ?? 0) })?.offset {
@@ -390,7 +416,9 @@ final class GuideEngine: ObservableObject {
         case .zoneEntered(let zone):
             progress.currentZone = zone
             isVendorOpenDetected = false
+            splitTimer.recordZoneActivity(zoneName: zone)
             store.state = progress
+            saveActiveCharacterProfile()
             if let matchIdx = entries.firstIndex(where: { entry in
                 (entry.trigger.type == .zoneEnter || entry.trigger.type == .bossEncounter) &&
                 (entry.trigger.zonePattern.map { zone.localizedCaseInsensitiveContains($0) } ?? false)
@@ -510,6 +538,64 @@ final class GuideEngine: ObservableObject {
     func openGuidesFolder() {
         try? ScribeStorage.ensureDirectories()
         NSWorkspace.shared.open(ScribeStorage.guidesDirectory)
+    }
+
+    // MARK: - Phase 4: Characters, Onboarding & Export
+
+    func currentCharacterSnapshot() -> CharacterProfile {
+        CharacterProfile(
+            name: activeCharacterName, currentLevel: progress.currentLevel, currentZone: progress.currentZone,
+            linkedBuildID: activeBuild?.buildId, enabledGuideIDs: enabledGuideIds,
+            completedTriggerIDs: progress.completedTriggerIds, completedTipKeys: progress.completedTipKeys,
+            equippedGear: gearTracker.allSnapshots(), splitTimes: splitTimer.exportSnapshot(), lastSeenAt: Date()
+        )
+    }
+
+    func saveActiveCharacterProfile() {
+        var all = characterStore.loadAll()
+        let snap = currentCharacterSnapshot()
+        all[snap.name] = snap
+        characterStore.save(all)
+        characters = Array(all.values).sorted { $0.lastSeenAt > $1.lastSeenAt }
+    }
+
+    func switchCharacter(named name: String) {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, trimmed != activeCharacterName else { return }
+        saveActiveCharacterProfile()
+        activeCharacterName = trimmed
+        let all = characterStore.loadAll()
+        if let profile = all[trimmed] {
+            progress.currentLevel = profile.currentLevel; progress.currentZone = profile.currentZone
+            progress.completedTriggerIds = profile.completedTriggerIDs; progress.completedTipKeys = profile.completedTipKeys
+            if let bId = profile.linkedBuildID, let b = availableBuilds.first(where: { $0.buildId == bId }) { activeBuild = b; progress.activeBuildId = b.buildId }
+            if !profile.enabledGuideIDs.isEmpty { enabledGuideIds = profile.enabledGuideIDs; progress.enabledGuideIds = profile.enabledGuideIDs }
+            splitTimer.load(from: profile.splitTimes)
+        } else {
+            progress.currentLevel = 1; progress.currentZone = "Desconhecida"
+            progress.completedTriggerIds = []; progress.completedTipKeys = []
+            splitTimer.reset()
+        }
+        store.state = progress; saveActiveCharacterProfile()
+        showToast("Personagem ativo: \(trimmed)")
+    }
+
+    func completeOnboarding() { hasCompletedOnboarding = true; UserDefaults.standard.set(true, forKey: onboardingKey) }
+
+    func copyProgressMarkdown() {
+        let snap = currentCharacterSnapshot()
+        let weak = DeathAnalyzer.auditGear(snapshots: snap.equippedGear, playerLevel: snap.currentLevel)
+        let md = ProgressExporter.generateMarkdown(character: snap, build: activeBuild, weakSlots: weak)
+        NSPasteboard.general.clearContents(); NSPasteboard.general.setString(md, forType: .string)
+        showToast("Resumo Markdown copiado!")
+    }
+
+    func exportProgressJSON() {
+        let panel = NSSavePanel(); panel.allowedContentTypes = [.json]
+        panel.nameFieldStringValue = "ScribeHUD_\(activeCharacterName)_Lv\(progress.currentLevel).json"
+        guard panel.runModal() == .OK, let url = panel.url,
+              let data = try? ProgressExporter.encodeJSONBundle(character: currentCharacterSnapshot(), build: activeBuild) else { return }
+        try? data.write(to: url, options: .atomic); showToast("Pacote JSON exportado!")
     }
 
     // MARK: - Reset

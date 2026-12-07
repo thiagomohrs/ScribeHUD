@@ -18,6 +18,7 @@ struct OverlayView: View {
                 compactBossView
             } else {
                 headerBar
+                splitStatusStrip
                 Divider().overlay(Color.white.opacity(0.08))
                 buildStrip
                 if let death = engine.deathReport {
@@ -604,5 +605,23 @@ struct OverlayView: View {
         }
         .padding(.horizontal, 14).padding(.vertical, 6)
         .background(Color.orange.opacity(0.08))
+    }
+
+    private var splitStatusStrip: some View {
+        HStack(spacing: 6) {
+            Image(systemName: engine.splitTimer.isRunning ? "timer" : "pause.circle")
+                .font(.system(size: 9))
+                .foregroundStyle(engine.splitTimer.isRunning ? .green : .white.opacity(0.45))
+            Text(engine.activeCharacterName)
+                .font(.system(size: 9.5, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.75))
+                .lineLimit(1)
+            Spacer()
+            Text(engine.splitTimer.compactSummary)
+                .font(.system(size: 9.5, weight: .medium, design: .monospaced))
+                .foregroundStyle(.white.opacity(0.65))
+        }
+        .padding(.horizontal, 14)
+        .padding(.bottom, 6)
     }
 }

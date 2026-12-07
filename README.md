@@ -108,6 +108,13 @@ Troque o idioma instantaneamente pelo menu **ScribeHUD → Idioma / Language** (
 - **Auto-Ocultar por Foco (`Cmd + Tab`):** Oculta o overlay ao sair do PoE 2 e reexibe ao voltar (com opção **Sempre Visível** no menu).
 - **Hot-Reload de JSON & Auto-Update:** Recarrega `Builds/` e `Guides/` automaticamente ao editar arquivos (debounce 300ms) e verifica novas releases no GitHub.
 
+### 6. Evoluções da Fase 4
+- **Regex Dinâmica de Vendedor por Nível (`⌥R`):** `BuildProfile.dynamic_vendor_regex` adapta automaticamente o filtro de loja conforme a faixa de nível (`1–15`, `16–35`, `36–55`, `56–100`).
+- **Cronômetro de Sessão & Splits por Ato:** `SplitTimerManager` mede automaticamente o tempo de cada Ato (Atos 1–6 + Endgame) via `Client.txt`, exibe `Ato X • MM:SS | Total HH:MM:SS` no overlay e oferece a janela **Histórico de Splits**.
+- **Perfis Multi-Personagem:** Detecta automaticamente mudanças de personagem no `Client.txt` (ou seleção manual no menu **Personagem Ativo**), alternando build vinculada, guias, progresso, equipamentos e splits.
+- **Assistente de Primeiro Uso (Onboarding Wizard):** Fluxo guiado em 3 passos na primeira abertura (`Client.txt`, permissões/ToS e teste interativo de `⌥G`, `⌥R` e `⌥I`).
+- **Exportação de Build & Progresso:** Copie um resumo completo em **Markdown** (pronto para Discord/Reddit/GitHub) ou exporte o pacote completo `.json` via menu.
+
 ---
 
 ## 📦 Instalação (macOS)

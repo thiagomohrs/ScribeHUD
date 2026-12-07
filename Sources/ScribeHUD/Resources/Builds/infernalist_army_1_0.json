@@ -12,6 +12,12 @@
   "class": "Witch",
   "ascendancy": "Infernalist",
   "vendor_regex": "movement|spirit|minion|all spell",
+  "dynamic_vendor_regex": [
+    { "min_level": 1, "max_level": 15, "regex": "movement|minion|spirit|sceptre" },
+    { "min_level": 16, "max_level": 35, "regex": "movement|\\+1.*minion|spirit|life" },
+    { "min_level": 36, "max_level": 55, "regex": "movement|\\+2.*minion|spirit|resistance" },
+    { "min_level": 56, "max_level": 100, "regex": "movement|\\+[34].*minion|spirit|energy shield" }
+  ],
   "build_weights": {
     "Sceptre": {
       "+Level of all Minion Skills": 10.0,
