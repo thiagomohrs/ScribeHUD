@@ -27,7 +27,58 @@ enum BuildImporterError: LocalizedError, Sendable {
 
 enum BuildImporter {
 
-    // MARK: PoB2 Code Import
+    // MARK: PoB2 Code & pobb.in Import
+
+    /// Normalizes a `pobb.in/<id>` or `https://pobb.in/<id>` link to `https://pobb.in/<id>/raw`.
+    static func normalizePobbInURL(_ rawInput: String) -> URL? {
+        let trimmed = rawInput.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, !trimmed.contains("\n") else { return nil }
+        let normalizedString: String
+        if trimmed.lowercased().hasPrefix("http://") || trimmed.lowercased().hasPrefix("https://") {
+            normalizedString = trimmed
+        } else if trimmed.lowercased().hasPrefix("pobb.in/") {
+            normalizedString = "https://\(trimmed)"
+        } else {
+            return nil
+        }
+        guard var components = URLComponents(string: normalizedString),
+              let host = components.host?.lowercased(),
+              host == "pobb.in" || host == "www.pobb.in" else {
+            return nil
+        }
+        var path = components.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        guard !path.isEmpty else { return nil }
+        if !path.lowercased().hasSuffix("/raw") {
+            path += "/raw"
+        }
+        components.scheme = "https"
+        components.host = "pobb.in"
+        components.path = "/\(path)"
+        components.query = nil
+        components.fragment = nil
+        return components.url
+    }
+
+    static func importFromPoBOrPobbIn(_ rawInput: String) async throws -> BuildProfile {
+        if let rawURL = normalizePobbInURL(rawInput) {
+            var request = URLRequest(url: rawURL)
+            request.setValue("ScribeHUD/1.0", forHTTPHeaderField: "User-Agent")
+            let data: Data
+            do {
+                (data, _) = try await URLSession.shared.data(for: request)
+            } catch {
+                throw BuildImporterError.urlFetchFailed(error.localizedDescription)
+            }
+            guard let code = String(data: data, encoding: .utf8), !code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                throw BuildImporterError.urlFetchFailed("Resposta vazia de pobb.in")
+            }
+            var profile = try importFromPoBCode(code)
+            let originalLink = rawURL.absoluteString.replacingOccurrences(of: "/raw", with: "")
+            profile.source = BuildSource(platform: "pob2", externalURL: originalLink, rawImportCode: code.trimmingCharacters(in: .whitespacesAndNewlines))
+            return profile
+        }
+        return try importFromPoBCode(rawInput)
+    }
 
     static func importFromPoBCode(_ rawCode: String) throws -> BuildProfile {
         let trimmed = rawCode.trimmingCharacters(in: .whitespacesAndNewlines)

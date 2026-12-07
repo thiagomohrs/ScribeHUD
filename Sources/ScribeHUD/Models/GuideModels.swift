@@ -396,6 +396,8 @@ struct ProgressState: Codable, Equatable, Sendable {
     var activeBuildId: String?
     var enabledGuideIds: Set<String>
     var language: AppLanguage?
+    var tradeLeague: String?
+    var alwaysShowOverlay: Bool?
 
     init(
         currentLevel: Int = 1,
@@ -406,7 +408,9 @@ struct ProgressState: Codable, Equatable, Sendable {
         customLogPath: String? = nil,
         activeBuildId: String? = nil,
         enabledGuideIds: Set<String> = [],
-        language: AppLanguage? = nil
+        language: AppLanguage? = nil,
+        tradeLeague: String? = nil,
+        alwaysShowOverlay: Bool? = nil
     ) {
         self.currentLevel = currentLevel
         self.currentZone = currentZone
@@ -417,6 +421,8 @@ struct ProgressState: Codable, Equatable, Sendable {
         self.activeBuildId = activeBuildId
         self.enabledGuideIds = enabledGuideIds
         self.language = language
+        self.tradeLeague = tradeLeague
+        self.alwaysShowOverlay = alwaysShowOverlay
     }
 
     func tipKey(triggerId: String, tipIndex: Int) -> String {

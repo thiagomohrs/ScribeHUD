@@ -187,8 +187,9 @@
   ],
   "situational_overrides": {
     "single_target": [
-      "Mantenha Flammability + Flame Wall + Pain Offering ativos durante toda a janela de DPS.",
-      "Em chefes com dano elemental alto, troque Scattershot por Concentrated Effect nos Arsonists se precisar de burst."
+      "Rotação de Boss: aplique Flammability → conjure Flame Wall entre os Arsonists e o chefe → ative Pain Offering (sacrificando um esqueleto reserva).",
+      "Posicione Skeletal Brute e Loyal Hellhound na linha de frente para segurar aggro e absorver 20% do dano recebido enquanto você mantém distância segura.",
+      "Em chefes com janela curta de DPS, troque Scattershot por Concentrated Effect nos Arsonists para máximo burst."
     ],
     "forgemaster_craft": [
       "Priorize Runas de Resistência Elemental nas armaduras para compensar a reserva de 33% de Vida do Beidat's Will.",

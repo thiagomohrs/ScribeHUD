@@ -98,15 +98,31 @@ final class OverlayWindowController: NSWindowController {
             .store(in: &cancellables)
 
         engine.$isOverlayVisible
+            .combineLatest(engine.$alwaysShowOverlay)
             .receive(on: RunLoop.main)
-            .sink { [weak self] visible in
-                if visible {
-                    self?.panel.orderFrontRegardless()
-                } else {
-                    self?.panel.orderOut(nil)
-                }
-            }
+            .sink { [weak self] _, _ in self?.refreshPanelVisibility() }
             .store(in: &cancellables)
+
+        NSWorkspace.shared.notificationCenter
+            .publisher(for: NSWorkspace.didActivateApplicationNotification)
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in self?.refreshPanelVisibility() }
+            .store(in: &cancellables)
+    }
+
+    private func refreshPanelVisibility() {
+        guard engine.isOverlayVisible else { panel.orderOut(nil); return }
+        if engine.alwaysShowOverlay || isPoE2OrScribeFocused() {
+            panel.orderFrontRegardless()
+        } else {
+            panel.orderOut(nil)
+        }
+    }
+
+    private func isPoE2OrScribeFocused() -> Bool {
+        guard let app = NSWorkspace.shared.frontmostApplication else { return true }
+        let s = ((app.localizedName ?? "") + (app.bundleIdentifier ?? "")).lowercased()
+        return s.contains("path of exile") || s.contains("pathofexile") || s.contains("scribehud")
     }
 
     // MARK: - Origin Persistence
@@ -132,6 +148,8 @@ final class OverlayWindowController: NSWindowController {
         case 1: engine.toggleInteractiveMode()
         case 2: engine.inspectClipboardItem()
         case 3: engine.triggerManualScreenScan()
+        case 4: engine.copyVendorRegex()
+        case 5: engine.toggleCompactMode()
         default: break
         }
     }
@@ -148,7 +166,9 @@ final class OverlayWindowController: NSWindowController {
             1, &eventType, selfPtr, &eventHandlerRef
         )
 
-        let bindings: [(UInt32, Int)] = [(1, kVK_ANSI_G), (2, kVK_ANSI_I), (3, kVK_ANSI_S)]
+        let bindings: [(UInt32, Int)] = [
+            (1, kVK_ANSI_G), (2, kVK_ANSI_I), (3, kVK_ANSI_S), (4, kVK_ANSI_R), (5, kVK_ANSI_M)
+        ]
         for (id, keyCode) in bindings {
             var ref: EventHotKeyRef?
             let hkID = EventHotKeyID(signature: hotKeySignature, id: id)

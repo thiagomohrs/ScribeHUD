@@ -133,11 +133,29 @@ struct MenuBarContent: View {
         Button(engine.isInteractive ? engine.t(.menuLockClickThrough) : engine.t(.menuInteractive)) {
             engine.toggleInteractiveMode()
         }
+        Button(engine.isCompactMode ? "Expandir Overlay (⌥M)" : "Modo Compacto (⌥M)") {
+            engine.toggleCompactMode()
+        }
+        Button(engine.alwaysShowOverlay ? "☑ Sempre Visível (Ignorar Foco)" : "☐ Sempre Visível (Ignorar Foco)") {
+            engine.toggleAlwaysShowOverlay()
+        }
         Button(engine.t(.menuInspectItem)) {
             engine.inspectClipboardItem()
         }
         Button(engine.t(.menuScanScreen)) {
             engine.triggerManualScreenScan()
+        }
+        Button("Copiar Regex Loja (⌥R)") {
+            engine.copyVendorRegex()
+        }
+
+        // Trade 2 Submenu
+        Menu("Buscar Upgrade no Trade 2 →") {
+            ForEach(TradeLinkGenerator.supportedSlots, id: \.slot) { entry in
+                Button("\(entry.label) (até Lv. \(engine.progress.currentLevel))") {
+                    engine.openTradeSearch(for: entry.slot)
+                }
+            }
         }
 
         Divider()
@@ -147,6 +165,9 @@ struct MenuBarContent: View {
         Button(engine.t(.menuOpenGuides)) { engine.openGuidesFolder() }
         Button(engine.t(.menuReloadLibrary)) { engine.reloadLibrary() }
         Button(engine.t(.menuSelectClient)) { engine.selectCustomLogFile() }
+        Button("Verificar Atualizações...") {
+            Task { await engine.checkForUpdates(silent: false) }
+        }
         Button(engine.t(.menuResetProgress)) { engine.resetProgress() }
 
         Divider()

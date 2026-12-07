@@ -8,6 +8,7 @@ final class ScreenScanner {
     var recognitionLanguages: [String] = ["en-US"]
     var triggersProvider: (() -> [GuideTrigger])?
     var onTriggersMatched: (([GuideTrigger]) -> Void)?
+    var onTextRecognized: ((String) -> Void)?
     var onError: ((String) -> Void)?
 
     private var lastTriggeredAt: [String: Date] = [:]
@@ -30,6 +31,7 @@ final class ScreenScanner {
 
             do {
                 let text = try await self.captureAndRecognize()
+                self.onTextRecognized?(text)
                 let matched = Self.matchTriggers(
                     recognizedText: text,
                     triggers: triggers,

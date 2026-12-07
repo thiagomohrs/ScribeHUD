@@ -22,14 +22,26 @@ final class GuideEngine: ObservableObject {
     @Published var isScreenScannerEnabled: Bool = true
     @Published var lastStatusMessage: String? = nil
     @Published var language: AppLanguage = .systemDefault
+    @Published var isCompactMode: Bool = false
+    @Published var alwaysShowOverlay: Bool = false
+    @Published var deathReport: DeathAnalysisReport? = nil
+    @Published var isVendorOpenDetected: Bool = false
+    @Published var toastMessage: String? = nil
+    @Published var tradeLeague: String = TradeLinkGenerator.defaultLeague
+    @Published var availableUpdate: UpdateInfo? = nil
 
     // MARK: - Private Services
 
     private let logWatcher = LogWatcher()
     private let itemInspector = ItemInspector()
     private let screenScanner = ScreenScanner()
+    private let gearTracker = EquippedGearTracker()
+    private let directoryWatcher = DirectoryWatcher(debounceInterval: 0.3)
     private let store: GuideProgressStore
     private var bannerDismissTask: Task<Void, Never>?
+    private var deathDismissTask: Task<Void, Never>?
+    private var toastDismissTask: Task<Void, Never>?
+    private var bossCollapseTask: Task<Void, Never>?
     private var cancellables = Set<AnyCancellable>()
 
     // MARK: - Computed Properties
@@ -126,6 +138,8 @@ final class GuideEngine: ObservableObject {
         self.store = store
         self.progress = store.state
         self.language = store.state.language ?? .systemDefault
+        self.alwaysShowOverlay = store.state.alwaysShowOverlay ?? false
+        self.tradeLeague = store.state.tradeLeague ?? TradeLinkGenerator.defaultLeague
         self.screenScanner.recognitionLanguages = self.language.ocrLanguages
         if loadDiskData {
             try? ScribeStorage.ensureDirectories()
@@ -159,8 +173,8 @@ final class GuideEngine: ObservableObject {
         itemInspector.weightsProvider = { [weak self] in
             self?.activeBuild?.buildWeights ?? [:]
         }
-        itemInspector.onItemEvaluated = { [weak self] result in
-            Task { @MainActor in self?.handleItemEvaluation(result) }
+        itemInspector.onItemEvaluated = { [weak self] result, parsed in
+            Task { @MainActor in self?.handleItemEvaluation(result, parsed: parsed) }
         }
         screenScanner.triggersProvider = { [weak self] in
             self?.allActiveEntries.map(\.trigger).filter { $0.type == .screenOCR } ?? []
@@ -168,21 +182,34 @@ final class GuideEngine: ObservableObject {
         screenScanner.onTriggersMatched = { [weak self] triggers in
             Task { @MainActor in self?.handleOCRMatches(triggers) }
         }
+        screenScanner.onTextRecognized = { [weak self] text in
+            Task { @MainActor in self?.handleOCRText(text) }
+        }
         itemInspector.onNoItemFound = { [weak self] in
-            Task { @MainActor in
-                self?.lastStatusMessage = "Copie um item no jogo (Cmd+C) e pressione ⌥I"
-            }
+            Task { @MainActor in self?.showToast("Copie um item no jogo (Cmd+C) e pressione ⌥I") }
         }
         if let url = LogWatcher.detectDefaultLogPath(customPath: progress.customLogPath) {
             logFilePath = url.path
             logWatcher.start(url: url)
         }
+        directoryWatcher.onChange = { [weak self] in
+            Task { @MainActor in
+                self?.reloadLibrary()
+                self?.showToast("Builds e Guias recarregados automaticamente")
+            }
+        }
+        try? ScribeStorage.ensureDirectories()
+        directoryWatcher.start(directories: [ScribeStorage.buildsDirectory, ScribeStorage.guidesDirectory])
+        Task { await self.checkForUpdates(silent: true) }
     }
 
     func stopServices() {
         logWatcher.stop()
-        bannerDismissTask?.cancel()
-        bannerDismissTask = nil
+        directoryWatcher.stop()
+        bannerDismissTask?.cancel(); bannerDismissTask = nil
+        deathDismissTask?.cancel(); deathDismissTask = nil
+        toastDismissTask?.cancel(); toastDismissTask = nil
+        bossCollapseTask?.cancel(); bossCollapseTask = nil
         isWatchingLog = false
     }
 
@@ -198,6 +225,62 @@ final class GuideEngine: ObservableObject {
 
     func toggleOverlayVisibility() {
         isOverlayVisible.toggle()
+    }
+
+    func toggleCompactMode() {
+        bossCollapseTask?.cancel()
+        isCompactMode.toggle()
+    }
+
+    func toggleAlwaysShowOverlay() {
+        alwaysShowOverlay.toggle()
+        progress.alwaysShowOverlay = alwaysShowOverlay
+        store.state = progress
+    }
+
+    func showToast(_ message: String, durationSeconds: UInt64 = 3) {
+        toastMessage = message
+        toastDismissTask?.cancel()
+        toastDismissTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: durationSeconds * 1_000_000_000)
+            guard !Task.isCancelled else { return }
+            self?.toastMessage = nil
+        }
+    }
+
+    func copyVendorRegex() {
+        guard let regex = activeBuild?.vendorRegex ?? activeCard?.vendorRegex, !regex.isEmpty else {
+            showToast("Nenhuma vendor_regex definida na Build ativa")
+            return
+        }
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(regex, forType: .string)
+        showToast("Regex copiada! Cole na loja (Cmd + V)")
+    }
+
+    func openTradeSearch(for slot: String) {
+        let weights = activeBuild?.buildWeights ?? [:]
+        guard let url = TradeLinkGenerator.buildSearchURL(slot: slot, playerLevel: progress.currentLevel, buildWeights: weights, league: tradeLeague) else { return }
+        NSWorkspace.shared.open(url)
+    }
+
+    func checkForUpdates(silent: Bool = false) async {
+        do {
+            let info = try await UpdateChecker.checkLatestRelease()
+            availableUpdate = info.isUpdateAvailable ? info : nil
+            if info.isUpdateAvailable {
+                let alert = NSAlert()
+                alert.messageText = "Nova versão do ScribeHUD disponível: v\(info.latestVersion)"
+                alert.informativeText = info.releaseNotes.isEmpty ? "Baixe o novo .dmg no GitHub Releases." : String(info.releaseNotes.prefix(500))
+                alert.addButton(withTitle: "Baixar .dmg")
+                alert.addButton(withTitle: "Depois")
+                if alert.runModal() == .alertFirstButtonReturn { NSWorkspace.shared.open(info.downloadURL) }
+            } else if !silent {
+                showToast("ScribeHUD \(info.currentVersion) já está atualizado!")
+            }
+        } catch {
+            if !silent { showToast("Erro ao verificar atualizações") }
+        }
     }
 
     func setLanguage(_ newLanguage: AppLanguage) {
@@ -306,24 +389,72 @@ final class GuideEngine: ObservableObject {
             lastStatusMessage = "Level Up: Nível \(level)"
         case .zoneEntered(let zone):
             progress.currentZone = zone
+            isVendorOpenDetected = false
             store.state = progress
             if let matchIdx = entries.firstIndex(where: { entry in
                 (entry.trigger.type == .zoneEnter || entry.trigger.type == .bossEncounter) &&
                 (entry.trigger.zonePattern.map { zone.localizedCaseInsensitiveContains($0) } ?? false)
             }) {
                 activeTriggerIndex = matchIdx
+                let trig = entries[matchIdx].trigger
+                if trig.type == .bossEncounter || trig.contextTags.contains("single_target") {
+                    bossCollapseTask?.cancel()
+                    bossCollapseTask = Task { [weak self] in
+                        try? await Task.sleep(nanoseconds: 4_000_000_000)
+                        guard !Task.isCancelled else { return }
+                        self?.isCompactMode = true
+                    }
+                }
             }
             lastStatusMessage = "Zona: \(zone)"
+        case .playerDied(let charName):
+            handlePlayerDeath(characterName: charName)
         }
     }
 
-    func handleItemEvaluation(_ result: ItemEvaluationResult) {
+    func handlePlayerDeath(characterName: String) {
+        let weak = DeathAnalyzer.auditGear(snapshots: gearTracker.allSnapshots(), playerLevel: progress.currentLevel)
+        deathReport = DeathAnalysisReport(characterName: characterName, playerLevel: progress.currentLevel, zone: progress.currentZone, weakSlots: weak, recapAdvice: nil)
+        deathDismissTask?.cancel()
+        deathDismissTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 15_000_000_000)
+            guard !Task.isCancelled else { return }
+            self?.dismissDeathReport()
+        }
+    }
+
+    func dismissDeathReport() {
+        deathDismissTask?.cancel(); deathDismissTask = nil; deathReport = nil
+    }
+
+    func handleItemEvaluation(_ result: ItemEvaluationResult, parsed: ParsedItem? = nil) {
+        if let parsed {
+            gearTracker.record(slot: parsed.itemClass, itemName: parsed.name, itemLevel: parsed.itemLevel, rawLines: parsed.rawLines, score: result.score)
+        }
         itemBanner = result
         bannerDismissTask?.cancel()
         bannerDismissTask = Task { [weak self] in
             try? await Task.sleep(nanoseconds: 6_000_000_000)
             guard !Task.isCancelled else { return }
             self?.dismissItemBanner()
+        }
+    }
+
+    func handleOCRText(_ text: String) {
+        let lower = text.lowercased()
+        if let advice = DeathAnalyzer.analyzeDeathRecapOCR(text) {
+            if var report = deathReport {
+                report.recapAdvice = advice
+                deathReport = report
+            } else if lower.contains("death recap") || lower.contains("slain") {
+                let weak = DeathAnalyzer.auditGear(snapshots: gearTracker.allSnapshots(), playerLevel: progress.currentLevel)
+                deathReport = DeathAnalysisReport(characterName: "Personagem", playerLevel: progress.currentLevel, zone: progress.currentZone, weakSlots: weak, recapAdvice: advice)
+            }
+        }
+        let vendorTokens = ["purchase items", "sell items", "comprar", "vender", "buy items", "finn", "renly", "una", "zarka", "shambrin", "oswald", "servi"]
+        if vendorTokens.contains(where: { lower.contains($0) }) {
+            isVendorOpenDetected = true
+            showToast("Loja detectada! Pressione ⌥R para copiar o Regex")
         }
     }
 

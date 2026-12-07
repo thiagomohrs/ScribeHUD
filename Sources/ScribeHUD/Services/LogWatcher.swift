@@ -5,6 +5,7 @@ import Foundation
 enum LogEvent: Equatable, Sendable {
     case levelUp(level: Int, characterName: String?)
     case zoneEntered(zoneName: String)
+    case playerDied(characterName: String)
 }
 
 // MARK: - LogWatcher
@@ -52,6 +53,7 @@ final class LogWatcher {
         for url in candidates where FileManager.default.fileExists(atPath: url.path) {
             return url
         }
+
         return nil
     }
 
@@ -180,6 +182,23 @@ final class LogWatcher {
                match.numberOfRanges >= 2 {
                 let zoneName = nsLine.substring(with: match.range(at: 1)).trimmingCharacters(in: .whitespaces)
                 return .zoneEntered(zoneName: zoneName)
+            }
+        }
+
+        let deathPatterns = [
+            ":\\s*([^:]+?)\\s+has been slain\\.",
+            ":\\s*([^:]+?)\\s+foi derrotado\\.",
+            ":\\s*([^:]+?)\\s+ha sido asesinado\\.",
+            ":\\s*([^:]+?)\\s+wurde getötet\\.",
+            ":\\s*([^:]+?)\\s+a été tué\\."
+        ]
+        for pattern in deathPatterns {
+            if let match = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]).firstMatch(in: line, options: [], range: range),
+               match.numberOfRanges >= 2 {
+                let charName = nsLine.substring(with: match.range(at: 1)).trimmingCharacters(in: .whitespaces)
+                if !charName.isEmpty {
+                    return .playerDied(characterName: charName)
+                }
             }
         }
 

@@ -200,14 +200,21 @@ struct ImportBuildView: View {
     }
 
     private func decodePoB2() {
-        do {
-            let profile = try BuildImporter.importFromPoBCode(pobCode)
-            populateDraft(from: profile)
-            pobStatus = ("Build decodificada com sucesso!", false)
-            webStatus = nil
-            selectedTab = .editor
-        } catch {
-            pobStatus = ("Erro ao decodificar: \(error.localizedDescription)", true)
+        pobStatus = ("Decodificando PoB2 / pobb.in...", false)
+        Task {
+            do {
+                let profile = try await BuildImporter.importFromPoBOrPobbIn(pobCode)
+                await MainActor.run {
+                    populateDraft(from: profile)
+                    pobStatus = ("Build decodificada com sucesso!", false)
+                    webStatus = nil
+                    selectedTab = .editor
+                }
+            } catch {
+                await MainActor.run {
+                    pobStatus = ("Erro ao decodificar: \(error.localizedDescription)", true)
+                }
+            }
         }
     }
 

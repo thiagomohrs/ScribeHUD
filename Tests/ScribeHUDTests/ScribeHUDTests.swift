@@ -133,6 +133,36 @@ final class ScribeHUDTests: XCTestCase {
         XCTAssertEqual(ptItem?.itemClass, "Sceptre")
     }
 
+    func testPhase3DeathPobbInTradeAndUpdates() throws {
+        // 1. Death regex
+        XCTAssertEqual(
+            LogWatcher.parseLine("2026/12/07 14:00:00 123 [INFO Client 1] : InfernalWitch has been slain."),
+            .playerDied(characterName: "InfernalWitch")
+        )
+
+        // 2. Weak gear audit + Death Recap OCR
+        let snap = EquippedItemSnapshot(slot: "Helmet", itemName: "Old Hood", itemLevel: 18, hasLife: false, hasEnergyShield: false, hasResistance: false, score: 2.0, inspectedAt: Date())
+        let weak = DeathAnalyzer.auditGear(snapshots: ["Helmet": snap], playerLevel: 42)
+        XCTAssertEqual(weak.count, 1)
+        XCTAssertEqual(weak.first?.slot, "Helmet")
+        let fireAdvice = DeathAnalyzer.analyzeDeathRecapOCR("Death Recap: Killed by Fire Damage Ignited")
+        XCTAssertNotNil(fireAdvice)
+
+        // 3. pobb.in normalization
+        XCTAssertEqual(BuildImporter.normalizePobbInURL("https://pobb.in/AbCd1234")?.absoluteString, "https://pobb.in/AbCd1234/raw")
+        XCTAssertEqual(BuildImporter.normalizePobbInURL("pobb.in/XyZ987/raw")?.absoluteString, "https://pobb.in/XyZ987/raw")
+        XCTAssertNil(BuildImporter.normalizePobbInURL("eJx12345Base64Code"))
+
+        // 4. Trade 2 link generator
+        let tradeURL = try XCTUnwrap(TradeLinkGenerator.buildSearchURL(slot: "Sceptre", playerLevel: 42, buildWeights: ["Sceptre": ["+Level of all Minion Skills": 10.0, "Spirit": 7.5]]))
+        XCTAssertTrue(tradeURL.absoluteString.contains("pathofexile.com/trade2/search/poe2/"))
+        XCTAssertTrue(tradeURL.absoluteString.contains("Conquerors%20of%20Wraeclast"))
+
+        // 5. Semver update checker
+        XCTAssertTrue(UpdateChecker.isNewerVersion("v1.2.0", than: "1.0.0"))
+        XCTAssertFalse(UpdateChecker.isNewerVersion("v1.0.0", than: "1.0.0"))
+    }
+
     // MARK: - Helpers
 
     private func zlibCompress(_ string: String) -> Data {

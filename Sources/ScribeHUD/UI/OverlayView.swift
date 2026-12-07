@@ -6,20 +6,39 @@ struct OverlayView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            headerBar
-            Divider().overlay(Color.white.opacity(0.08))
-            buildStrip
-            if let item = engine.itemBanner {
-                Divider().overlay(Color.white.opacity(0.08))
-                itemBanner(item)
+            if let toast = engine.toastMessage {
+                Text(toast)
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(.black)
+                    .padding(.horizontal, 10).padding(.vertical, 5)
+                    .frame(maxWidth: .infinity)
+                    .background(Color.orange)
             }
-            if let card = engine.activeCard {
+            if engine.isCompactMode {
+                compactBossView
+            } else {
+                headerBar
                 Divider().overlay(Color.white.opacity(0.08))
-                activeCard(card)
-            }
-            if engine.isInteractive {
-                Divider().overlay(Color.white.opacity(0.08))
-                interactiveFooter
+                buildStrip
+                if let death = engine.deathReport {
+                    Divider().overlay(Color.white.opacity(0.08))
+                    deathAnalysisCard(death)
+                }
+                if let item = engine.itemBanner {
+                    Divider().overlay(Color.white.opacity(0.08))
+                    itemBanner(item)
+                }
+                if let card = engine.activeCard {
+                    Divider().overlay(Color.white.opacity(0.08))
+                    activeCard(card)
+                }
+                if engine.isVendorOpenDetected || (engine.activeCard?.contextTags.contains("town_vendor") == true) {
+                    vendorQuickCopyBar
+                }
+                if engine.isInteractive {
+                    Divider().overlay(Color.white.opacity(0.08))
+                    interactiveFooter
+                }
             }
         }
         .frame(width: 380)
@@ -45,6 +64,15 @@ struct OverlayView: View {
             levelPill
             zoneLabel
             modeBadge
+            if engine.isInteractive {
+                Button { engine.toggleCompactMode() } label: {
+                    Image(systemName: "rectangle.compress.vertical")
+                        .font(.system(size: 10))
+                        .foregroundStyle(.white.opacity(0.7))
+                }
+                .buttonStyle(.plain)
+                .help("Modo Compacto (⌥M)")
+            }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
@@ -504,5 +532,77 @@ struct OverlayView: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
+    }
+
+    // MARK: - Phase 3: Compact Boss View & Vendor Copy
+
+    private var compactBossView: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                levelPill
+                Text(engine.activeCard?.title ?? engine.progress.currentZone)
+                    .font(.system(size: 11, weight: .bold)).foregroundStyle(.white).lineLimit(1)
+                Spacer()
+                Button { engine.toggleCompactMode() } label: {
+                    Text("⌥M").font(.system(size: 9, weight: .bold, design: .monospaced)).foregroundStyle(.orange)
+                }.buttonStyle(.plain)
+            }
+            if let nav = engine.activeCard?.navigation {
+                Text("🧭 \(nav.direction) — \(nav.landmarkTell)")
+                    .font(.system(size: 9.5, weight: .medium)).foregroundStyle(.cyan).lineLimit(2)
+            }
+            let bossLines = ((engine.activeCard?.generalTips ?? []) + (engine.activeCard?.buildOverrideTips ?? [])).prefix(2)
+            ForEach(Array(bossLines.enumerated()), id: \.offset) { _, tip in
+                Text("• \(tip)").font(.system(size: 10)).foregroundStyle(.white.opacity(0.9)).lineLimit(2)
+            }
+        }
+        .padding(10)
+    }
+
+    private func deathAnalysisCard(_ report: DeathAnalysisReport) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Label("Análise Pós-Morte (\(report.zone))", systemImage: "exclamationmark.triangle.fill")
+                    .font(.system(size: 11, weight: .bold)).foregroundStyle(.red)
+                Spacer()
+                Button { engine.dismissDeathReport() } label: {
+                    Image(systemName: "xmark").font(.system(size: 9)).foregroundStyle(.white.opacity(0.6))
+                }.buttonStyle(.plain)
+            }
+            if let advice = report.recapAdvice {
+                Text("Dano Fatal: \(advice.damageType) — \(advice.explanation)")
+                    .font(.system(size: 10, weight: .semibold)).foregroundStyle(.orange)
+                ForEach(advice.mitigationTips.prefix(2), id: \.self) { tip in
+                    Text("• \(tip)").font(.system(size: 9.5)).foregroundStyle(.white.opacity(0.85))
+                }
+            } else {
+                Text("Abra o Death Recap no jogo e pressione ⌥S para diagnosticar o dano fatal.")
+                    .font(.system(size: 9.5)).foregroundStyle(.white.opacity(0.75))
+            }
+            ForEach(report.weakSlots.prefix(3)) { weak in
+                HStack(spacing: 6) {
+                    Text("⚠️ \(weak.reason)").font(.system(size: 9.5)).foregroundStyle(.yellow).lineLimit(2)
+                    Spacer()
+                    Button("Trade 2") { engine.openTradeSearch(for: weak.slot) }
+                        .font(.system(size: 9, weight: .bold)).foregroundStyle(.black)
+                        .padding(.horizontal, 6).padding(.vertical, 2)
+                        .background(Capsule().fill(Color.orange)).buttonStyle(.plain)
+                }
+            }
+        }
+        .padding(10)
+        .background(Color.red.opacity(0.12))
+    }
+
+    private var vendorQuickCopyBar: some View {
+        HStack {
+            Button { engine.copyVendorRegex() } label: {
+                Label("Copiar Regex Loja (⌥R)", systemImage: "doc.on.clipboard")
+                    .font(.system(size: 10, weight: .semibold)).foregroundStyle(.orange)
+            }.buttonStyle(.plain)
+            Spacer()
+        }
+        .padding(.horizontal, 14).padding(.vertical, 6)
+        .background(Color.orange.opacity(0.08))
     }
 }

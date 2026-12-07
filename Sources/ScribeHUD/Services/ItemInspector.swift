@@ -7,13 +7,14 @@ struct ParsedItem: Equatable, Sendable {
     let itemClass: String
     let rarity: String
     let name: String
+    let itemLevel: Int?
     let rawLines: [String]
 }
 
 // MARK: - ItemInspector
 
 final class ItemInspector {
-    var onItemEvaluated: ((ItemEvaluationResult) -> Void)?
+    var onItemEvaluated: ((ItemEvaluationResult, ParsedItem) -> Void)?
     var onNoItemFound: (() -> Void)?
     var weightsProvider: (() -> [String: [String: Double]])?
 
@@ -31,7 +32,7 @@ final class ItemInspector {
         }
 
         let result = Self.evaluate(item: item, weights: weights)
-        onItemEvaluated?(result)
+        onItemEvaluated?(result, item)
         return true
     }
 
@@ -78,12 +79,20 @@ final class ItemInspector {
             }
             ?? "Unknown"
 
+        let itemLevelPrefixes = ["Item Level:", "Nível do Item:", "Nivel de objeto:", "Gegenstandsstufe:", "Niveau de l'objet:"]
+        let itemLevel: Int? = lines.compactMap { line in
+            guard let p = itemLevelPrefixes.first(where: { line.hasPrefix($0) }) else { return nil }
+            let digits = line.replacingOccurrences(of: p, with: "").trimmingCharacters(in: .whitespaces)
+            return Int(digits.components(separatedBy: CharacterSet.decimalDigits.inverted).joined())
+        }.first
+
         let itemClass = normalizeItemClass(rawClass)
 
         return ParsedItem(
             itemClass: itemClass,
             rarity: rarity,
             name: name,
+            itemLevel: itemLevel,
             rawLines: lines
         )
     }

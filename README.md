@@ -96,8 +96,17 @@ Troque o idioma instantaneamente pelo menu **ScribeHUD → Idioma / Language** (
 | Atalho | Ação |
 | :--- | :--- |
 | **`Option + G`** | Alterna entre modo **Travado (Click-Through)** e **Interativo** (arrastar janela, marcar checklist, navegar passos) |
-| **`Option + I`** | Inspeciona o item atualmente copiado (`Cmd + C` → `⌥I`) contra os `build_weights` da Build ativa |
-| **`Option + S`** | Escaneia a tela/bancada aberta 1 vez via OCR local (`ScreenCaptureKit` + `Apple Vision`) |
+| **`Option + I`** | Inspeciona o item atualmente copiado (`Cmd + C` → `⌥I`) contra os `build_weights` da Build ativa (e registra o slot para auditoria pós-morte) |
+| **`Option + S`** | Escaneia a tela/bancada/Death Recap/loja 1 vez via OCR local (`ScreenCaptureKit` + `Apple Vision`) |
+| **`Option + R`** | Copia instantaneamente `vendor_regex` da Build ativa para colar na loja (`Cmd + V`) |
+| **`Option + M`** | Alterna **Modo Compacto** (auto-ativado após 4s em arenas de chefe, mantendo as dicas do Boss sempre visíveis) |
+
+### 5. Recursos Avançados (Fase 3)
+- **Análise Pós-Morte (`has been slain`):** Detecta mortes no `Client.txt`, audita automaticamente slots defasados/sem defesas (`EquippedGearTracker`) com botão **Trade 2** de 1 clique e permite usar `⌥S` no **Death Recap** para diagnosticar o tipo de dano fatal (Fogo, Gelo, Raio, Físico, Caos, DoT).
+- **Trade 2 Integrado:** Submenu **Buscar Upgrade no Trade 2 →** por slot filtrando pelo nível atual e atributos da Build ativa.
+- **Importação Direta de `pobb.in`:** Cole códigos Base64 ou links `https://pobb.in/<id>` direto na aba PoB2.
+- **Auto-Ocultar por Foco (`Cmd + Tab`):** Oculta o overlay ao sair do PoE 2 e reexibe ao voltar (com opção **Sempre Visível** no menu).
+- **Hot-Reload de JSON & Auto-Update:** Recarrega `Builds/` e `Guides/` automaticamente ao editar arquivos (debounce 300ms) e verifica novas releases no GitHub.
 
 ---
 

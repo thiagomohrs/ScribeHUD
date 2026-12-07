@@ -212,6 +212,25 @@
       "priority": 9
     },
     {
+      "id": "camp_boss_jamanra",
+      "type": "boss_encounter",
+      "condition": { "zone_contains": "Dreadnought Vanguard" },
+      "title": "Chefe Final Ato 2 — Jamanra, the Abomination",
+      "summary": "Dano pesado de Raio/Físico; proteja-se atrás do escudo da Asala na tempestade.",
+      "context_tags": ["single_target", "coop_synergy"],
+      "navigation": {
+        "direction": "Proa do Dreadnought",
+        "landmark_tell": "Avance pelos vagões em linha reta até a plataforma frontal da arena do Jamanra.",
+        "priority": null
+      },
+      "tips": [
+        "Busque 60–75% de Lightning Resistance antes da luta (use o altar das Irmãs de Garukhan em Spires of Deshar).",
+        "Na tempestade de areia, fique dentro da barreira protetora da Asala e desvie dos tornados e lanças de raio."
+      ],
+      "coop_tip": "Fiquem próximos da barreira da Asala na tempestade e alternem quem puxa o aggro dos ataques em linha.",
+      "priority": 10
+    },
+    {
       "id": "camp_town_act3",
       "type": "zone_enter",
       "condition": { "zone_contains": "Ziggurat Encampment" },
@@ -274,6 +293,25 @@
       ],
       "coop_tip": "Avise o parceiro antes de abrir a câmara do Blackjaw para ambos receberem +10% Fire Resistance.",
       "priority": 9
+    },
+    {
+      "id": "camp_boss_doryani",
+      "type": "boss_encounter",
+      "condition": { "zone_contains": "Black Chambers" },
+      "title": "Chefe Final Ato 3 — Doryani, Royal Thaumaturge",
+      "summary": "Fases de Fogo/Raio/Frio com lasers telegrafados e mech na fase 2.",
+      "context_tags": ["single_target", "coop_synergy"],
+      "navigation": {
+        "direction": "Câmara Central / Portal",
+        "landmark_tell": "Siga os corredores iluminados por energia Vaal vermelha até a câmara circular de Doryani.",
+        "priority": null
+      },
+      "tips": [
+        "Garanta 60%+ em Fire, Cold e Lightning Resistance; desvie do feixe rotativo correndo junto à base do mech.",
+        "Na fase 2 (Doryani's Triumph), use dodge roll no salto com slam e aproveite a janela pós-laser para burst."
+      ],
+      "coop_tip": "Separem-se em lados opostos do mech para que os ataques frontais não acertem os dois jogadores juntos.",
+      "priority": 10
     },
     {
       "id": "camp_ascendancy_3",
