@@ -96,7 +96,7 @@ struct OverlayView: View {
                 Button { engine.toggleAreaLayout() } label: {
                     Image(systemName: engine.showAreaLayout ? "map.fill" : "map")
                         .font(.system(size: 10))
-                        .foregroundStyle(engine.showAreaLayout ? .cyan : .white.opacity(0.7))
+                        .foregroundStyle(engine.showAreaLayout ? .cyan : .white.opacity(0.75))
                 }
                 .buttonStyle(.plain)
                 .help("Croqui da Área (⌥L)")
@@ -104,10 +104,42 @@ struct OverlayView: View {
                 Button { engine.toggleCompactMode() } label: {
                     Image(systemName: "rectangle.compress.vertical")
                         .font(.system(size: 10))
-                        .foregroundStyle(.white.opacity(0.7))
+                        .foregroundStyle(.white.opacity(0.75))
                 }
                 .buttonStyle(.plain)
                 .help("Modo Compacto (⌥M)")
+
+                Menu {
+                    Button("Assistente de Configuração...") { engine.onOpenOnboarding?() }
+                    Button("Vincular / Importar Build...") { engine.onOpenImportBuild?() }
+                    Divider()
+                    Button("Recompensas Permanentes...") { engine.onOpenPermanentRewards?() }
+                    Button("Calculadora de Unções (Anoints)...") { engine.onOpenAnoints?() }
+                    Button("Histórico de Splits...") { engine.onOpenSplitHistory?() }
+                    Divider()
+                    Button("Travar Click-Through (⌥G)") { engine.toggleInteractiveMode() }
+                    Button(engine.alwaysShowOverlay ? "☑ Sempre Visível (Sobre Todos Apps)" : "☐ Sempre Visível (Sobre Todos Apps)") {
+                        engine.toggleAlwaysShowOverlay()
+                    }
+                    Divider()
+                    Button("Sair do ScribeHUD") { NSApp.terminate(nil) }
+                } label: {
+                    Image(systemName: "gearshape.fill")
+                        .font(.system(size: 10.5))
+                        .foregroundStyle(.white.opacity(0.8))
+                }
+                .menuStyle(.borderlessButton)
+                .menuIndicator(.hidden)
+                .fixedSize()
+                .help("Configurações e Ferramentas")
+
+                Button { engine.toggleOverlayVisibility() } label: {
+                    Image(systemName: "minus.circle.fill")
+                        .font(.system(size: 11))
+                        .foregroundStyle(.white.opacity(0.65))
+                }
+                .buttonStyle(.plain)
+                .help("Minimizar / Ocultar Overlay (⌥H)")
             }
         }
         .padding(.horizontal, 12)

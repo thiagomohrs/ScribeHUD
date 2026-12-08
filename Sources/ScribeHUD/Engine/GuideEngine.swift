@@ -42,6 +42,13 @@ final class GuideEngine: ObservableObject {
 
     let splitTimer = SplitTimerManager()
 
+    // Window navigation callbacks (wired by AppDelegate so OverlayView can open any window directly)
+    var onOpenOnboarding: (() -> Void)?
+    var onOpenImportBuild: (() -> Void)?
+    var onOpenPermanentRewards: (() -> Void)?
+    var onOpenAnoints: (() -> Void)?
+    var onOpenSplitHistory: (() -> Void)?
+
     // MARK: - Private Services
 
     private let logWatcher = LogWatcher()

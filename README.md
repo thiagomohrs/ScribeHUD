@@ -125,7 +125,8 @@ O **ScribeHUD** respeita 100% dessas regras por arquitetura:
 
 | Atalho | Ação |
 | :--- | :--- |
-| **`Option + G`** | Alterna entre modo **Travado (Click-Through)** e **Interativo** (arrastar painel, marcar checklist, navegar cards) |
+| **`Option + G`** | Alterna entre modo **Travado (Click-Through)** e **Interativo** (arrastar painel, abrir configurações ⚙️, marcar checklist, navegar cards) |
+| **`Option + H`** | **Minimiza / Oculta ou Reexibe** o overlay instantaneamente (também disponível no botão `−` do cabeçalho) |
 | **`Option + I`** | Inspeciona o item **ou Waystone** atualmente copiado (`Cmd + C` → `⌥I`) contra `build_weights` / `waystone_rules` |
 | **`Option + L`** | Mostra/oculta o **Croqui Esquemático de Layout da Área** (`AreaLayoutView`) |
 | **`Option + R`** | Copia a **Regex Dinâmica de Loja** correspondente à faixa de nível atual (`Cmd + V` no vendedor) |

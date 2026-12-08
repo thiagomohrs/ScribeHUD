@@ -28,10 +28,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
+        engine.onOpenOnboarding = { [weak self] in self?.openOnboardingWindow() }
+        engine.onOpenImportBuild = { [weak self] in self?.openImportBuildWindow() }
+        engine.onOpenPermanentRewards = { [weak self] in self?.openPermanentRewardsWindow() }
+        engine.onOpenAnoints = { [weak self] in self?.openAnointCalculatorWindow() }
+        engine.onOpenSplitHistory = { [weak self] in self?.openSplitHistoryWindow() }
+
         overlayController = OverlayWindowController(engine: engine)
         engine.startServices()
+        engine.isInteractive = true
+        NSApp.activate(ignoringOtherApps: true)
         overlayController?.showWindow(nil)
         if !engine.hasCompletedOnboarding { openOnboardingWindow() }
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        engine.isOverlayVisible = true
+        engine.isInteractive = true
+        NSApp.activate(ignoringOtherApps: true)
+        overlayController?.showWindow(nil)
+        return true
     }
 
     func openOnboardingWindow() {
@@ -186,7 +202,7 @@ struct MenuBarContent: View {
 
         // Overlay & Manual Hotkeys
         Menu("Overlay & Atalhos") {
-            Button(engine.isOverlayVisible ? engine.t(.menuHideOverlay) : engine.t(.menuShowOverlay)) { engine.toggleOverlayVisibility() }
+            Button(engine.isOverlayVisible ? "\(engine.t(.menuHideOverlay)) (⌥H)" : "\(engine.t(.menuShowOverlay)) (⌥H)") { engine.toggleOverlayVisibility() }
             Button(engine.isInteractive ? engine.t(.menuLockClickThrough) : engine.t(.menuInteractive)) { engine.toggleInteractiveMode() }
             Button(engine.isCompactMode ? "Expandir Overlay (⌥M)" : "Modo Compacto (⌥M)") { engine.toggleCompactMode() }
             Button(engine.showAreaLayout ? "Ocultar Croqui da Área (⌥L)" : "Mostrar Croqui da Área (⌥L)") { engine.toggleAreaLayout() }

@@ -151,6 +151,12 @@ final class OverlayWindowController: NSWindowController {
         case 4: engine.copyVendorRegex()
         case 5: engine.toggleCompactMode()
         case 6: engine.toggleAreaLayout()
+        case 7:
+            engine.toggleOverlayVisibility()
+            if engine.isOverlayVisible {
+                NSApp.activate(ignoringOtherApps: true)
+                panel.orderFrontRegardless()
+            }
         default: break
         }
     }
@@ -168,7 +174,7 @@ final class OverlayWindowController: NSWindowController {
         )
 
         let bindings: [(UInt32, Int)] = [
-            (1, kVK_ANSI_G), (2, kVK_ANSI_I), (3, kVK_ANSI_S), (4, kVK_ANSI_R), (5, kVK_ANSI_M), (6, kVK_ANSI_L)
+            (1, kVK_ANSI_G), (2, kVK_ANSI_I), (3, kVK_ANSI_S), (4, kVK_ANSI_R), (5, kVK_ANSI_M), (6, kVK_ANSI_L), (7, kVK_ANSI_H)
         ]
         for (id, keyCode) in bindings {
             var ref: EventHotKeyRef?

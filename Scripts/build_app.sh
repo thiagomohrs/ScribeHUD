@@ -10,6 +10,7 @@ cd "${PROJECT_ROOT}"
 
 echo "==> Building ScribeHUD (release)..."
 swift build -c release
+BIN_DIR="$(swift build -c release --show-bin-path)"
 
 echo "==> Creating app bundle structure..."
 rm -rf "${APP_BUNDLE}"
@@ -17,20 +18,25 @@ mkdir -p "${APP_BUNDLE}/Contents/MacOS"
 mkdir -p "${APP_BUNDLE}/Contents/Resources"
 
 echo "==> Copying binary..."
-cp .build/release/ScribeHUD "${APP_BUNDLE}/Contents/MacOS/ScribeHUD"
+cp "${BIN_DIR}/ScribeHUD" "${APP_BUNDLE}/Contents/MacOS/ScribeHUD"
 
-echo "==> Copying Info.plist..."
+echo "==> Copying Info.plist & AppIcon..."
 cp Sources/ScribeHUD/App/Info.plist "${APP_BUNDLE}/Contents/Info.plist"
+[[ -f Resources/AppIcon.icns ]] && cp Resources/AppIcon.icns "${APP_BUNDLE}/Contents/Resources/AppIcon.icns"
 
 echo "==> Copying resource bundles..."
-for bundle in .build/release/*.bundle; do
+for bundle in "${BIN_DIR}"/*.bundle; do
     if [[ -d "${bundle}" ]]; then
         cp -R "${bundle}" "${APP_BUNDLE}/Contents/Resources/"
     fi
 done
 
 echo "==> Copying JSON resources..."
-cp Sources/ScribeHUD/Resources/infernalist_minions_1_0.json "${APP_BUNDLE}/Contents/Resources/"
+[[ -d Sources/ScribeHUD/Resources/Builds ]] && cp -R Sources/ScribeHUD/Resources/Builds "${APP_BUNDLE}/Contents/Resources/"
+[[ -d Sources/ScribeHUD/Resources/Guides ]] && cp -R Sources/ScribeHUD/Resources/Guides "${APP_BUNDLE}/Contents/Resources/"
+for f in permanent_rewards_1_0.json anoints_1_0.json; do
+    [[ -f "Sources/ScribeHUD/Resources/${f}" ]] && cp "Sources/ScribeHUD/Resources/${f}" "${APP_BUNDLE}/Contents/Resources/"
+done
 
 echo "==> Ad-hoc codesigning..."
 codesign --force --deep --sign - "${APP_BUNDLE}"
