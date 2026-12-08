@@ -2,7 +2,7 @@
 
 **Overlay nativo, minimalista e 100% passivo para macOS (macOS 14+ / Apple Silicon & Intel) criado para Path of Exile 2 (1.0).**
 
-O **ScribeHUD** roda discretamente na barra de menus (`MenuBarExtra`, sem ícone no Dock) com um painel flutuante translúcido (`NSPanel`) que combina **1 Build ativa** com **múltiplos Guias Modulares** (Campanha, Bosses, Craft, Atlas e Liga) em tempo real — oferecendo navegação por *landmarks*, croqui esquemático de mapas (`⌥L`), avaliação visual de **Waystones** e **Itens** (`⌥I`), rastreador de **Recompensas Permanentes**, **Calculadora de Unções (Anoints)**, cronômetro de **Splits por Ato** e importação direta de **Path of Building 2 / `pobb.in` / Maxroll / Mobalytics**.
+O **ScribeHUD** aparece na **Dock** e na barra de menus (`MenuBarExtra`, com opção de ocultar da Dock em **⚙️ → Mostrar na Dock**) com um painel flutuante translúcido (`NSPanel`), movível e redimensionável, que combina **1 Build ativa** com **múltiplos Guias Modulares** (Campanha, Bosses, Craft, Atlas e Liga) em tempo real — oferecendo navegação por *landmarks*, croqui esquemático de mapas (`⌥L`), avaliação visual de **Waystones** e **Itens** (`⌥I`), rastreador de **Recompensas Permanentes**, **Calculadora de Unções (Anoints)**, cronômetro de **Splits por Ato** e importação direta de **Path of Building 2 / `pobb.in` / Maxroll / Mobalytics**.
 
 ---
 

@@ -39,6 +39,7 @@ final class GuideEngine: ObservableObject {
     @Published var anointRecipes: [AnointRecipe] = []
     @Published var upcomingBossCard: ComposedOverlayCard? = nil
     @Published var targetGameVersion: String = GameVersionCompatibility.currentGameVersion
+    @Published var showInDock: Bool = true
 
     let splitTimer = SplitTimerManager()
 
@@ -59,6 +60,7 @@ final class GuideEngine: ObservableObject {
     private let characterStore = CharacterProfileStore()
     private let onboardingKey = "ScribeHUD.HasCompletedOnboarding.v1"
     private let completedRewardsKey = "ScribeHUD.CompletedPermanentRewards.v1"
+    private let showInDockKey = "ScribeHUD.ShowInDock.v1"
     private let store: GuideProgressStore
     private var bannerDismissTask: Task<Void, Never>?
     private var waystoneDismissTask: Task<Void, Never>?
@@ -166,6 +168,9 @@ final class GuideEngine: ObservableObject {
         self.tradeLeague = store.state.tradeLeague ?? TradeLinkGenerator.defaultLeague
         self.targetGameVersion = store.state.targetGameVersion ?? GameVersionCompatibility.currentGameVersion
         self.hasCompletedOnboarding = UserDefaults.standard.bool(forKey: onboardingKey)
+        if UserDefaults.standard.object(forKey: showInDockKey) != nil {
+            self.showInDock = UserDefaults.standard.bool(forKey: showInDockKey)
+        }
         self.permanentRewards = PermanentRewardsLoader.loadBundledRewards()
         self.anointRecipes = AnointCalculator.loadBundledRecipes()
         if let savedRewards = UserDefaults.standard.array(forKey: completedRewardsKey) as? [String] {
@@ -281,6 +286,20 @@ final class GuideEngine: ObservableObject {
         alwaysShowOverlay.toggle()
         progress.alwaysShowOverlay = alwaysShowOverlay
         store.state = progress
+    }
+
+    func applyDockPolicy() {
+        NSApp.setActivationPolicy(showInDock ? .regular : .accessory)
+        if showInDock {
+            NSApp.activate(ignoringOtherApps: true)
+        }
+    }
+
+    func toggleShowInDock() {
+        showInDock.toggle()
+        UserDefaults.standard.set(showInDock, forKey: showInDockKey)
+        applyDockPolicy()
+        showToast(showInDock ? "Ícone na Dock ativado" : "Ícone oculto da Dock (apenas barra de menus)")
     }
 
     func showToast(_ message: String, durationSeconds: UInt64 = 3) {

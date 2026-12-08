@@ -138,6 +138,9 @@ struct OverlayView: View {
                     Button(engine.alwaysShowOverlay ? "☑ Sempre Visível (Sobre Todos Apps)" : "☐ Sempre Visível (Sobre Todos Apps)") {
                         engine.toggleAlwaysShowOverlay()
                     }
+                    Button(engine.showInDock ? "☑ Mostrar na Dock" : "☐ Mostrar na Dock") {
+                        engine.toggleShowInDock()
+                    }
                     Divider()
                     Button("Sair do ScribeHUD") { NSApp.terminate(nil) }
                 } label: {

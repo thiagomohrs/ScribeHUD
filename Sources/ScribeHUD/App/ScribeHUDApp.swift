@@ -27,7 +27,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var anointWindow: NSWindow?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        NSApp.setActivationPolicy(.accessory)
+        engine.applyDockPolicy()
         engine.onOpenOnboarding = { [weak self] in self?.openOnboardingWindow() }
         engine.onOpenImportBuild = { [weak self] in self?.openImportBuildWindow() }
         engine.onOpenPermanentRewards = { [weak self] in self?.openPermanentRewardsWindow() }
@@ -232,6 +232,7 @@ struct MenuBarContent: View {
 
         // Settings & Files
         Menu("Configurações & Arquivos") {
+            Button(engine.showInDock ? "☑ Mostrar na Dock" : "☐ Mostrar na Dock") { engine.toggleShowInDock() }
             Menu("Versão do Jogo (PoE 2): v\(engine.targetGameVersion)") {
                 ForEach(GameVersionCompatibility.selectableVersions, id: \.self) { ver in
                     Button { engine.setTargetGameVersion(ver) } label: {
