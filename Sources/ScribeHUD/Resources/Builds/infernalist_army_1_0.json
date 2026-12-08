@@ -4,6 +4,7 @@
   "title": "Witch Infernalist — Exército Permanente (1.0)",
   "author": "ScribeHUD Built-in",
   "game_version": "1.0.0",
+  "supported_game_versions": ["1.0"],
   "source": {
     "platform": "local",
     "external_url": null,

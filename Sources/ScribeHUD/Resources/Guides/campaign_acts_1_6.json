@@ -5,6 +5,7 @@
   "category": "campaign",
   "version": "1.1",
   "game_version": "1.0.0",
+  "supported_game_versions": ["1.0"],
   "author": "ScribeHUD Built-in",
   "description": "Guia modular de campanha com direções cardinais, pistas visuais de cenário (landmarks), recompensas permanentes (+Espírito, +2 Passivas, +10% Resistências), testes de ascendência e dicas co-op.",
   "triggers": [

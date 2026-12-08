@@ -4,6 +4,7 @@
   "title": "Nome da Classe / Ascendência - Nome da Build (1.0)",
   "author": "SeuUsuarioGitHub",
   "game_version": "1.0.0",
+  "supported_game_versions": ["1.0"],
   "build_weights": {
     "_comment": "Lista de palavras-chave procuradas nos modificadores ao copiar um item no jogo (Cmd + C / Ctrl + C). Ordem = prioridade.",
     "sceptre": [

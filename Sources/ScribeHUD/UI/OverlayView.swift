@@ -19,6 +19,20 @@ struct OverlayView: View {
             } else {
                 headerBar
                 contextStrip
+                if engine.isActiveBuildIncompatible || !engine.incompatibleActiveGuides.isEmpty {
+                    HStack(spacing: 6) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .font(.system(size: 9.5))
+                            .foregroundStyle(.yellow)
+                        Text("Build/Guia ativo não listado para PoE 2 v\(engine.targetGameVersion)")
+                            .font(.system(size: 9.5, weight: .semibold))
+                            .foregroundStyle(.yellow)
+                            .lineLimit(1)
+                        Spacer()
+                    }
+                    .padding(.horizontal, 12).padding(.vertical, 5)
+                    .background(Color.yellow.opacity(0.12))
+                }
                 if let death = engine.deathReport {
                     Divider().overlay(Color.white.opacity(0.08))
                     deathAnalysisCard(death)

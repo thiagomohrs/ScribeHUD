@@ -5,6 +5,7 @@
   "category": "craft",
   "version": "1.0",
   "game_version": "1.0.0",
+  "supported_game_versions": ["1.0"],
   "author": "ScribeHUD Built-in",
   "description": "Guia modular de craft e gemcutting acionado via Apple Vision OCR quando bancadas ou menus de gemas são abertos.",
   "triggers": [

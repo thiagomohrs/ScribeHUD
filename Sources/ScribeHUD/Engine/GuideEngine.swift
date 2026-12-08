@@ -38,6 +38,7 @@ final class GuideEngine: ObservableObject {
     @Published var completedRewardIds: Set<String> = []
     @Published var anointRecipes: [AnointRecipe] = []
     @Published var upcomingBossCard: ComposedOverlayCard? = nil
+    @Published var targetGameVersion: String = GameVersionCompatibility.currentGameVersion
 
     let splitTimer = SplitTimerManager()
 
@@ -156,6 +157,7 @@ final class GuideEngine: ObservableObject {
         self.language = store.state.language ?? .systemDefault
         self.alwaysShowOverlay = store.state.alwaysShowOverlay ?? false
         self.tradeLeague = store.state.tradeLeague ?? TradeLinkGenerator.defaultLeague
+        self.targetGameVersion = store.state.targetGameVersion ?? GameVersionCompatibility.currentGameVersion
         self.hasCompletedOnboarding = UserDefaults.standard.bool(forKey: onboardingKey)
         self.permanentRewards = PermanentRewardsLoader.loadBundledRewards()
         self.anointRecipes = AnointCalculator.loadBundledRecipes()
@@ -696,6 +698,22 @@ final class GuideEngine: ObservableObject {
 
     func dismissUpcomingBossCard() {
         upcomingBossCard = nil
+    }
+
+    var isActiveBuildIncompatible: Bool {
+        guard let build = activeBuild else { return false }
+        return !build.isCompatible(with: targetGameVersion)
+    }
+
+    var incompatibleActiveGuides: [GuideModule] {
+        enabledGuides.filter { !$0.isCompatible(with: targetGameVersion) }
+    }
+
+    func setTargetGameVersion(_ version: String) {
+        targetGameVersion = version
+        progress.targetGameVersion = version
+        store.state = progress
+        showToast("Versão do PoE 2 definida para v\(version)")
     }
 
     // MARK: - Reset

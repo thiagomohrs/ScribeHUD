@@ -87,6 +87,7 @@ struct BuildProfile: Codable, Identifiable, Equatable, Sendable {
     var title: String
     var author: String?
     var gameVersion: String?
+    var supportedGameVersions: [String]?
     var source: BuildSource?
     var characterClass: String
     var ascendancy: String?
@@ -104,6 +105,7 @@ struct BuildProfile: Codable, Identifiable, Equatable, Sendable {
         case buildId = "build_id"
         case title, author
         case gameVersion = "game_version"
+        case supportedGameVersions = "supported_game_versions"
         case source
         case characterClass = "class"
         case ascendancy
@@ -121,6 +123,7 @@ struct BuildProfile: Codable, Identifiable, Equatable, Sendable {
         title: String,
         author: String? = nil,
         gameVersion: String? = nil,
+        supportedGameVersions: [String]? = nil,
         source: BuildSource? = nil,
         characterClass: String,
         ascendancy: String? = nil,
@@ -136,6 +139,7 @@ struct BuildProfile: Codable, Identifiable, Equatable, Sendable {
         self.title = title
         self.author = author
         self.gameVersion = gameVersion
+        self.supportedGameVersions = supportedGameVersions
         self.source = source
         self.characterClass = characterClass
         self.ascendancy = ascendancy
@@ -154,6 +158,7 @@ struct BuildProfile: Codable, Identifiable, Equatable, Sendable {
         title = try c.decode(String.self, forKey: .title)
         author = try c.decodeIfPresent(String.self, forKey: .author)
         gameVersion = try c.decodeIfPresent(String.self, forKey: .gameVersion)
+        supportedGameVersions = try c.decodeIfPresent([String].self, forKey: .supportedGameVersions)
         source = try c.decodeIfPresent(BuildSource.self, forKey: .source)
         characterClass = try c.decode(String.self, forKey: .characterClass)
         ascendancy = try c.decodeIfPresent(String.self, forKey: .ascendancy)
@@ -227,6 +232,14 @@ struct BuildProfile: Codable, Identifiable, Equatable, Sendable {
             return (fallback, nil)
         }
         return nil
+    }
+
+    func isCompatible(with version: String) -> Bool {
+        GameVersionCompatibility.isCompatible(supportedVersions: supportedGameVersions, legacyGameVersion: gameVersion, with: version)
+    }
+
+    var versionBadge: String? {
+        GameVersionCompatibility.badgeText(supportedVersions: supportedGameVersions, legacyGameVersion: gameVersion)
     }
 }
 
@@ -388,6 +401,7 @@ struct GuideModule: Codable, Identifiable, Equatable, Sendable {
     var category: GuideCategory
     var version: String?
     var gameVersion: String?
+    var supportedGameVersions: [String]?
     var author: String?
     var description: String?
     var triggers: [GuideTrigger]
@@ -399,6 +413,7 @@ struct GuideModule: Codable, Identifiable, Equatable, Sendable {
         case guideId = "guide_id"
         case title, category, version, author, description, triggers
         case gameVersion = "game_version"
+        case supportedGameVersions = "supported_game_versions"
     }
 
     init(
@@ -408,6 +423,7 @@ struct GuideModule: Codable, Identifiable, Equatable, Sendable {
         category: GuideCategory = .campaign,
         version: String? = nil,
         gameVersion: String? = nil,
+        supportedGameVersions: [String]? = nil,
         author: String? = nil,
         description: String? = nil,
         triggers: [GuideTrigger] = []
@@ -418,9 +434,18 @@ struct GuideModule: Codable, Identifiable, Equatable, Sendable {
         self.category = category
         self.version = version
         self.gameVersion = gameVersion
+        self.supportedGameVersions = supportedGameVersions
         self.author = author
         self.description = description
         self.triggers = triggers
+    }
+
+    func isCompatible(with version: String) -> Bool {
+        GameVersionCompatibility.isCompatible(supportedVersions: supportedGameVersions, legacyGameVersion: gameVersion, with: version)
+    }
+
+    var versionBadge: String? {
+        GameVersionCompatibility.badgeText(supportedVersions: supportedGameVersions, legacyGameVersion: gameVersion)
     }
 }
 
@@ -455,6 +480,7 @@ struct ProgressState: Codable, Equatable, Sendable {
     var language: AppLanguage?
     var tradeLeague: String?
     var alwaysShowOverlay: Bool?
+    var targetGameVersion: String?
 
     init(
         currentLevel: Int = 1,
@@ -467,7 +493,8 @@ struct ProgressState: Codable, Equatable, Sendable {
         enabledGuideIds: Set<String> = [],
         language: AppLanguage? = nil,
         tradeLeague: String? = nil,
-        alwaysShowOverlay: Bool? = nil
+        alwaysShowOverlay: Bool? = nil,
+        targetGameVersion: String? = nil
     ) {
         self.currentLevel = currentLevel
         self.currentZone = currentZone
@@ -480,6 +507,7 @@ struct ProgressState: Codable, Equatable, Sendable {
         self.language = language
         self.tradeLeague = tradeLeague
         self.alwaysShowOverlay = alwaysShowOverlay
+        self.targetGameVersion = targetGameVersion
     }
 
     func tipKey(triggerId: String, tipIndex: Int) -> String {

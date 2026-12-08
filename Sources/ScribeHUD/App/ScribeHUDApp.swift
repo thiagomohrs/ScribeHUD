@@ -129,10 +129,13 @@ struct MenuBarContent: View {
                 Button {
                     engine.selectBuild(build)
                 } label: {
+                    let badge = build.versionBadge.map { " [\($0)]" } ?? ""
+                    let warn = build.isCompatible(with: engine.targetGameVersion) ? "" : " ⚠️"
+                    let label = "\(build.title)\(badge)\(warn)"
                     if engine.activeBuild?.buildId == build.buildId {
-                        Label(build.title, systemImage: "checkmark")
+                        Label(label, systemImage: "checkmark")
                     } else {
-                        Text(build.title)
+                        Text(label)
                     }
                 }
             }
@@ -145,7 +148,9 @@ struct MenuBarContent: View {
                     engine.toggleGuide(id: guide.guideId)
                 } label: {
                     let checked = engine.isGuideEnabled(guide.guideId)
-                    Text("\(checked ? "☑" : "☐") [\(guide.category.displayName(in: engine.language))] \(guide.title)")
+                    let badge = guide.versionBadge.map { " [\($0)]" } ?? ""
+                    let warn = guide.isCompatible(with: engine.targetGameVersion) ? "" : " ⚠️"
+                    Text("\(checked ? "☑" : "☐") [\(guide.category.displayName(in: engine.language))] \(guide.title)\(badge)\(warn)")
                 }
             }
         }
@@ -211,6 +216,17 @@ struct MenuBarContent: View {
 
         // Settings & Files
         Menu("Configurações & Arquivos") {
+            Menu("Versão do Jogo (PoE 2): v\(engine.targetGameVersion)") {
+                ForEach(GameVersionCompatibility.selectableVersions, id: \.self) { ver in
+                    Button { engine.setTargetGameVersion(ver) } label: {
+                        if engine.targetGameVersion == ver {
+                            Label("PoE 2 v\(ver)", systemImage: "checkmark")
+                        } else {
+                            Text("PoE 2 v\(ver)")
+                        }
+                    }
+                }
+            }
             Button("Assistente de Configuração...") { appDelegate.openOnboardingWindow() }
             Divider()
             Button(engine.t(.menuOpenBuilds)) { engine.openBuildsFolder() }

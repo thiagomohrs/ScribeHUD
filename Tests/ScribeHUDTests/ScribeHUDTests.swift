@@ -312,4 +312,32 @@ final class ScribeHUDTests: XCTestCase {
         XCTAssertNil(engine.upcomingBossCard)
         XCTAssertEqual(engine.activeCard?.triggerId, "camp_boss_geonor")
     }
+
+    @MainActor
+    func testGameVersionCompatibility() {
+        let guideV04 = GuideModule(guideId: "g_04", title: "Old Campaign", supportedGameVersions: ["0.4"])
+        XCTAssertTrue(guideV04.isCompatible(with: "0.4"))
+        XCTAssertTrue(guideV04.isCompatible(with: "0.4.2"))
+        XCTAssertFalse(guideV04.isCompatible(with: "0.5"))
+        XCTAssertFalse(guideV04.isCompatible(with: "1.0"))
+        XCTAssertEqual(guideV04.versionBadge, "v0.4")
+
+        let guideMulti = GuideModule(guideId: "g_multi", title: "Multi Patch", supportedGameVersions: ["0.4", "0.5"])
+        XCTAssertTrue(guideMulti.isCompatible(with: "0.4"))
+        XCTAssertTrue(guideMulti.isCompatible(with: "0.5"))
+        XCTAssertFalse(guideMulti.isCompatible(with: "1.0"))
+
+        let legacyGuide = GuideModule(guideId: "g_legacy", title: "Legacy 1.0", gameVersion: "1.0.0")
+        XCTAssertTrue(legacyGuide.isCompatible(with: "1.0"))
+        XCTAssertFalse(legacyGuide.isCompatible(with: "0.5"))
+
+        let engine = GuideEngine(loadDiskData: true)
+        engine.setTargetGameVersion("1.0")
+        XCTAssertFalse(engine.isActiveBuildIncompatible)
+        XCTAssertTrue(engine.incompatibleActiveGuides.isEmpty)
+
+        engine.setTargetGameVersion("0.5")
+        XCTAssertTrue(engine.isActiveBuildIncompatible)
+        XCTAssertFalse(engine.incompatibleActiveGuides.isEmpty)
+    }
 }

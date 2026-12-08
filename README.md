@@ -137,6 +137,7 @@ O **ScribeHUD** respeita 100% dessas regras por arquitetura:
 ## ✨ Resumo Completo de Recursos
 
 - **Arquitetura Modular (`Builds/` + `Guides/`):** Combine 1 Build ativa com múltiplos guias simultâneos (`campaign`, `bosses`, `atlas`, `craft`, `league`) com **Hot-Reload automático** ao editar arquivos JSON em `~/Library/Application Support/ScribeHUD/`.
+- **Compatibilidade por Versão do Jogo (`supported_game_versions`):** Cada Build ou Guia pode declarar a lista de versões suportadas do PoE 2 (ex.: `["0.4", "0.5"]` ou `["1.0"]`). O ScribeHUD exibe a tag de versão no menu, permite escolher a versão ativa do jogo em **Configurações & Arquivos → Versão do Jogo** e alerta visualmente no overlay (`⚠️`) se algum guia/build ativo não for compatível com a versão atual.
 - **Interface Simplificada & Auto-Ocultar por Foco:** Cabeçalho unificado sem poluição visual, barra de menus organizada em submenus lógicos e auto-ocultação inteligente ao dar `Cmd + Tab` para fora do PoE 2 (com opção *Sempre Visível*).
 - **10 Idiomas Suportados (Top 10 PoE 2):** Troca instantânea pelo menu (sem reiniciar) atualizando UI, parser de `Client.txt`/clipboard e idiomas de OCR (`Apple Vision`): `pt-BR`, `en`, `es`, `de`, `fr`, `ru`, `ko`, `ja`, `zh-Hans` e `th`.
 - **Conteúdo Embutido de Fábrica:**

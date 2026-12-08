@@ -1,5 +1,56 @@
 import Foundation
 
+// MARK: - GameVersionCompatibility
+
+enum GameVersionCompatibility {
+    static let currentGameVersion = "1.0"
+    static let selectableVersions = ["0.4", "0.5", "1.0", "1.1"]
+
+    static func normalize(_ raw: String) -> String {
+        let cleaned = raw
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .lowercased()
+            .replacingOccurrences(of: "v", with: "")
+            .replacingOccurrences(of: ".*", with: "")
+        let parts = cleaned.split(separator: ".")
+        if parts.count >= 2 { return "\(parts[0]).\(parts[1])" }
+        return cleaned
+    }
+
+    static func isCompatible(
+        supportedVersions: [String]?,
+        legacyGameVersion: String?,
+        with targetVersion: String
+    ) -> Bool {
+        let targetNorm = normalize(targetVersion)
+        let targetRaw = targetVersion.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+
+        if let list = supportedVersions?.filter({ !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }),
+           !list.isEmpty {
+            return list.contains { entry in
+                let raw = entry.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+                if raw == "*" || raw == "all" || raw == targetRaw { return true }
+                return normalize(raw) == targetNorm
+            }
+        }
+        if let legacy = legacyGameVersion, !legacy.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            return normalize(legacy) == targetNorm
+        }
+        return true
+    }
+
+    static func badgeText(supportedVersions: [String]?, legacyGameVersion: String?) -> String? {
+        if let list = supportedVersions?.filter({ !$0.isEmpty }), !list.isEmpty {
+            let unique = Array(NSOrderedSet(array: list.map { normalize($0) })) as? [String] ?? list
+            return unique.map { "v\($0)" }.joined(separator: ", ")
+        }
+        if let legacy = legacyGameVersion, !legacy.isEmpty {
+            return "v\(normalize(legacy))"
+        }
+        return nil
+    }
+}
+
 // MARK: - BossPrepProfile
 
 struct BossPrepProfile: Codable, Equatable, Sendable {
