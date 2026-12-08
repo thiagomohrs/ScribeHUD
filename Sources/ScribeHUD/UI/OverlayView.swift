@@ -1,6 +1,16 @@
 import SwiftUI
 import AppKit
 
+private struct WindowDragHandle: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSView { DragNSView() }
+    func updateNSView(_ nsView: NSView, context: Context) {}
+
+    private final class DragNSView: NSView {
+        override func mouseDown(with event: NSEvent) { window?.performDrag(with: event) }
+        override func resetCursorRects() { addCursorRect(bounds, cursor: .openHand) }
+    }
+}
+
 struct OverlayView: View {
     @ObservedObject var engine: GuideEngine
 
@@ -16,9 +26,14 @@ struct OverlayView: View {
             }
             if engine.isCompactMode {
                 compactBossView
+                    .background(WindowDragHandle())
             } else {
                 headerBar
+                    .background(WindowDragHandle())
                 contextStrip
+                    .background(WindowDragHandle())
+                ScrollView(.vertical, showsIndicators: false) {
+                    VStack(spacing: 0) {
                 if engine.isActiveBuildIncompatible || !engine.incompatibleActiveGuides.isEmpty {
                     HStack(spacing: 6) {
                         Image(systemName: "exclamationmark.triangle.fill")
@@ -57,6 +72,8 @@ struct OverlayView: View {
                     Divider().overlay(Color.white.opacity(0.08))
                     activeCard(card)
                 }
+                    }
+                }
                 if engine.isVendorOpenDetected || (engine.activeCard?.contextTags.contains("town_vendor") == true) || (engine.activeCard?.vendorRegex != nil) {
                     vendorQuickCopyBar
                 }
@@ -66,7 +83,7 @@ struct OverlayView: View {
                 }
             }
         }
-        .frame(width: 380)
+        .frame(minWidth: 300, maxWidth: .infinity, minHeight: 160, maxHeight: .infinity, alignment: .top)
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
         .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color.white.opacity(0.1), lineWidth: 0.5))
         .preferredColorScheme(.dark)

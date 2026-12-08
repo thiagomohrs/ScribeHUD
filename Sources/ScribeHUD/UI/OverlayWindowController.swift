@@ -48,6 +48,7 @@ final class OverlayWindowController: NSWindowController {
     private var eventHandlerRef: EventHandlerRef?
 
     private let hotKeySignature: OSType = 0x5348_5544 // "SHUD"
+    private let frameKey = "ScribeHUD.OverlayFrame.v2"
     private let originKey = "ScribeHUD.OverlayOrigin"
 
     private var panel: OverlayPanel { window as! OverlayPanel }
@@ -58,8 +59,8 @@ final class OverlayWindowController: NSWindowController {
         self.engine = engine
 
         let p = OverlayPanel(
-            contentRect: NSRect(x: 0, y: 0, width: 380, height: 520),
-            styleMask: [.borderless, .nonactivatingPanel],
+            contentRect: NSRect(x: 0, y: 0, width: 380, height: 540),
+            styleMask: [.borderless, .nonactivatingPanel, .resizable],
             backing: .buffered,
             defer: false
         )
@@ -70,10 +71,14 @@ final class OverlayWindowController: NSWindowController {
         p.hasShadow = true
         p.ignoresMouseEvents = true
         p.isMovableByWindowBackground = true
+        p.minSize = NSSize(width: 300, height: 200)
+        p.maxSize = NSSize(width: 720, height: 1000)
 
         super.init(window: p)
 
-        p.contentView = NSHostingView(rootView: OverlayView(engine: engine))
+        let hosting = NSHostingView(rootView: OverlayView(engine: engine))
+        hosting.sizingOptions = []
+        p.contentView = hosting
 
         setupObservations()
         restoreOrigin()
@@ -81,6 +86,7 @@ final class OverlayWindowController: NSWindowController {
 
         NotificationCenter.default
             .publisher(for: NSWindow.didMoveNotification, object: p)
+            .merge(with: NotificationCenter.default.publisher(for: NSWindow.didResizeNotification, object: p))
             .sink { [weak self] _ in self?.persistOrigin() }
             .store(in: &cancellables)
     }
@@ -128,6 +134,13 @@ final class OverlayWindowController: NSWindowController {
     // MARK: - Origin Persistence
 
     private func restoreOrigin() {
+        if let savedRect = UserDefaults.standard.string(forKey: frameKey) {
+            let rect = NSRectFromString(savedRect)
+            if rect.width >= 300 && rect.height >= 200 {
+                panel.setFrame(rect, display: true)
+                return
+            }
+        }
         if let saved = UserDefaults.standard.string(forKey: originKey) {
             panel.setFrameOrigin(NSPointFromString(saved))
         } else if let screen = NSScreen.main {
@@ -138,6 +151,7 @@ final class OverlayWindowController: NSWindowController {
     }
 
     private func persistOrigin() {
+        UserDefaults.standard.set(NSStringFromRect(panel.frame), forKey: frameKey)
         UserDefaults.standard.set(NSStringFromPoint(panel.frame.origin), forKey: originKey)
     }
 
